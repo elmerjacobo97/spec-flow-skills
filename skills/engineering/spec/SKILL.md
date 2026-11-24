@@ -27,7 +27,8 @@ This skill must work in any agent (Claude Code, opencode, Codex, Cursor, Gemini 
 **Decisions** (choosing between concrete options):
 
 - Show a numbered list in chat, one line per option, the recommendation first and marked `(Recommended)`, then close with "or tell me something else".
-- Accept any natural reply: the number, the label, a paraphrase, or free text, in any language.
+- When one message groups several questions, label the questions with letters (`Question A`, `B`, `C`) and number the options with the letter prefix (`A1`, `A2`, `B1`…). Never reuse `1.` `2.` for both levels. Separate questions with a blank line, and put any "assumed unless you say otherwise" defaults in their own block after the questions. The user can answer `A1, B1, C2`.
+- Accept any natural reply: the option id (`A1`) or number, the label, a paraphrase, or free text, in any language.
 - If the agent has a selection tool (Claude Code `AskUserQuestion`, opencode `question`), you may use it with the same content. Never depend on it.
 
 **Confirmations** (approving a drafted section, a file name, an edit): one short plain question in the user's language. Any affirmative answer proceeds. No magic words and no `[y/N]` / `[Y/n]` prompts. When there is a default, say it in words ("I'll save it as specs/03-slug.md unless you prefer another name").
