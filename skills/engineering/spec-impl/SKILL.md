@@ -202,7 +202,7 @@ Group 1/M: <name> — starting now.
 
 Then, for each group, from first to last:
 
-1. Implement the group's steps **in order**, without stopping between steps.
+1. Implement the group's steps **in order**, without stopping between steps. For each step, write the test for the acceptance criterion it serves before the code. Derive the test from the criterion text, not from the code, and name it after the criterion. Write at most one test per criterion, except for a critical business rule (money, locked or closed records, access scope), which may have one more per failure mode. Skip this only when the project has no test suite or the step is pure copy, styling, or layout.
 2. After each step completes, edit the spec and change that step's `- [ ]` to `- [x]`. One line, nothing else.
 3. When the group's last step is done, give a mini-summary:
 

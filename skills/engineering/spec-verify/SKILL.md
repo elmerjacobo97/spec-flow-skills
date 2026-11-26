@@ -61,6 +61,19 @@ For every plan step and every acceptance criterion:
 
 Useful searches: symbols from the data model, strings from the decisions (storage keys, event names), file paths the plan names.
 
+### Phase 3b — Adversarial pass
+
+Switch role: you are an attacker, not an auditor. Your only job is to find an input or state that breaks the implementation. The implementer and its tests share the same blind spots, so do not trust a passing suite as proof.
+
+For each acceptance criterion, business rule, and decision in the spec:
+
+- Invent 2–3 hostile cases: boundary values (0, negative, maximum), empty or null input, duplicates, wrong order, data from another owner or scope, repeated or concurrent calls, a user with the wrong role.
+- Search the tests for each case. A hostile case with no test is a WARNING.
+- Read the code path for each case. If you can show it fails, it is a CRITICAL with `file:line` and the exact input.
+- You may run existing tests or read-only commands. Never write files in the repo.
+
+Report these findings inside the CORRECTNESS dimension.
+
 ### Phase 4 — Report
 
 Present findings in three dimensions, each finding tagged with severity and evidence:
