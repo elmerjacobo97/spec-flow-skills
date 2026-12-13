@@ -29,7 +29,7 @@ Companion files (e.g., `template.md`) sit next to `SKILL.md` and are referenced 
 
 ## The spec workflow
 
-This repo encodes a skill chain: `/product-spec` (optional) → `/spec` → `/spec-impl` → `/spec-close`, plus `/spec-edit` to revise an existing spec in place at any point. Three auxiliary skills round it out: `/spec-explore` (optional pre-spec thinking pass, creates nothing), `/spec-status` (read-only board of `specs/`), and `/spec-verify` (read-only audit of spec ↔ code, re-runnable).
+This repo encodes a skill chain: `/product-spec` (optional) → `/spec` → `/spec-impl` → `/spec-close`, plus `/spec-edit` to revise an existing spec in place at any point. Four auxiliary skills round it out: `/spec-explore` (optional pre-spec thinking pass, creates nothing), `/spec-status` (read-only board of `specs/`), `/spec-verify` (read-only two-axis audit of spec ↔ code, re-runnable), and `/spec-retro` (optional post-spec environment retrospective).
 
 ### `/product-spec`
 
@@ -45,7 +45,7 @@ This skill pair (below) is unchanged by the addition:
 
 Guides the user through 4 phases: read project context → clarify with questions → draft each spec section one at a time with user confirmation → save to `specs/NN-slug.md`.
 
-Interaction is plain chat so it works in any agent: decisions are numbered options with a recommendation (a selection tool such as `AskUserQuestion` is optional, never required), and confirmations are natural questions where any affirmative proceeds (no `[y/N]`, no magic words). Questions follow OpenSpec's explore style: verify in the code before asking, state what the answer defines, recommend with a reason, and batch only independent questions (otherwise one at a time). Section drafts are shown inside a ```` ```markdown ```` fence; flows are plain ASCII.
+Interaction is plain chat so it works in any agent: decisions are numbered options with a recommendation and a 1-line concrete practical example (`Ex:` / `Ej:`) per option (a selection tool such as `AskUserQuestion` is optional, never required), and confirmations are natural questions where any affirmative proceeds (no `[y/N]`, no magic words). Questions run in dynamic rounds on the material ambiguity frontier (facts come from code, minor defaults are listed instead of opening new rounds, and Phase 2 closes when the frontier is empty and the user confirms). Specs also include explanatory **Mermaid** diagrams (`flowchart`, `sequenceDiagram`, or `stateDiagram-v2`) in `## Architecture & Flow`, capture **Testing seams** before acceptance criteria, support **Expand–Contract** groups for wide refactors, and silently read `GLOSSARY.md` when present. Section drafts are shown inside a ```` ```markdown ```` fence.
 
 On save, it also seeds `specs/.spec-config.yml` (default `AutoCreateBranch: true`) **only if the file is missing** — an existing config is never overwritten. This is how the `AutoCreateBranch` flag that `/spec-impl` reads gets created without the user knowing the file exists.
 
@@ -78,7 +78,7 @@ Accepts `<NN-slug>` as argument. Phases:
 1. Locate `specs/<NN-slug>.md`.
 2. Read `**Estado:**` — abort with a standard error message if it is not exactly `Aprobado`.
 3. Resolve the branch, in this order: (a) if the current branch is neither the default branch nor `spec-NN-slug`, treat it as an existing work branch (the ticket flow created it) and stay on it; (b) otherwise, if the project-memory file defines a branch pattern (e.g. `feature/{id}-{short-description}`), build the name from it, with `{id}` taken from the spec's optional `**Ticket:**` header line (asked once if missing); (c) otherwise use `spec-NN-slug`. The `AutoCreateBranch` logic applies at (b) and (c).
-4. Implement the spec's plan group by group: tick each step off (`- [ ]` → `- [x]`) inside the spec file as it completes a group, then stop with a mini-summary so the human can review and commit; any reply that is not a stop or a change request continues (no magic word). At the end it verifies the acceptance criteria with real evidence and ticks only the ones it proved. `--one-shot` runs every group without the between-group pauses. It stops early only on a real ambiguity or a step that breaks the project.
+4. Implement the spec's plan group by group using vertical-slice TDD at the spec's pre-agreed **Testing seams** (see `skills/engineering/spec-impl/testing.md` for anti-patterns and graduated verification cadence): tick each step off (`- [ ]` → `- [x]`) inside the spec file as it completes a group, then stop with a mini-summary so the human can review and commit; any reply that is not a stop or a change request continues (no magic word). At the end it verifies the acceptance criteria with real evidence and ticks only the ones it proved. `--one-shot` runs every group without the between-group pauses. It stops early only on a real ambiguity or a step that breaks the project.
 
 It never commits, merges, or closes the spec: the final summary hands off to `/spec-verify` and `/spec-close`.
 
@@ -95,18 +95,20 @@ Accepts `<NN-slug>` (same flexible matching as the other skills; with no argumen
 1. State gate: `Aprobado` → `Implementado` (file's own label and language); already `Implementado` → no change; anything else → refuse.
 2. Classify pending changes with `git status --short` into the agent's own vs foreign (manual edits, dependencies) — foreign ones are never included or reverted without explicit approval.
 3. Sync project memory: first hit of `CLAUDE.md` → `AGENTS.md` → `GEMINI.md` → `README.md`. Minimal `old → new` edits for facts this spec introduced (new dependencies, modules, commands); explicit no-op when there is nothing relevant; never a rewrite, never a changelog, no new sections without approval.
-4. One confirmation preview (state, mode, branch, commit message, memory edits, foreign changes), then a selective commit `feat(spec-NN-slug): <objetivo>` — approved memory edits travel in the same commit. When the project-memory file defines a commit format, that format wins and the scope is the spec's `Ticket` id (e.g. `feat(S1-11): ...`); one commit only, any per-purpose grouping stays with the human or `git-flow`.
+4. One confirmation preview (state, mode, branch, commit message, `Risk:` one-way/two-way door + blast radius, memory edits, foreign changes), then a selective commit `feat(spec-NN-slug): <objetivo>` — approved memory edits travel in the same commit. When the project-memory file defines a commit format, that format wins and the scope is the spec's `Ticket` id (e.g. `feat(S1-11): ...`); one commit only, any per-purpose grouping stays with the human or `git-flow`.
 5. Follow `CloseMode` from `specs/.spec-config.yml`, read at skill-load time (a PR-based workflow declared in the project-memory file overrides it and forces `pr`): `local` merges into the default branch and safe-deletes the local branch (`-d`, never `-D`); `pr` stops after the commit and keeps the branch for the MR; missing flag → asks `[l]/[p]`. On a later run after the MR merged, it verifies the merge landed in the default branch, `git pull`, and deletes the local branch.
 
 It never pushes — publishing stays manual — and `git push` is deliberately absent from its `allowed-tools`.
 
 ### Auxiliary skills
 
-`/spec-explore [topic]` — optional thinking pass before a spec exists. Reads the code, presents 2–3 concrete options with tradeoffs, creates nothing, and ends by recommending `/product-spec` or `/spec`.
+`/spec-explore [topic]` — optional thinking pass before a spec exists. Reads the code (and `GLOSSARY.md` if present), presents 2–3 concrete options with tradeoffs (using Design It Twice with contrasting constraints for interfaces), gives an opinionated recommendation, creates nothing, and ends by recommending `/product-spec` or `/spec`.
 
 `/spec-status` — read-only board of `specs/`: state, dependencies, plan/criteria progress per spec, flags for stale or blocked specs, and one suggested next action each. It never executes actions.
 
-`/spec-verify <NN-slug>` — read-only audit of an implementation against its spec, re-runnable at any time (before merging, after refactors, or later for drift). Reports completeness/correctness/coherence with CRITICAL/WARNING/SUGGESTION severities and a mismatch-direction verdict: spec stale → `/spec-edit`; code drifted → fix the code. Never edits code, checkboxes, or `Estado`. When the audit is clean, the next step is `/spec-close`.
+`/spec-verify <NN-slug>` — read-only two-axis audit of an implementation against its spec, re-runnable at any time (before merging, after refactors, or later for drift). Runs **Axis 1 (Spec)** (completeness, correctness + adversarial pass, scope creep, coherence) and **Axis 2 (Standards & Smells)** (repo `CODING_STANDARDS.md` + Fowler baseline in `skills/engineering/spec-verify/smells.md`) separately without re-ranking, and closes with a per-axis summary and mismatch-direction verdict: spec stale → `/spec-edit`; code drifted → fix the code. Never edits code, checkboxes, or `Estado`. When the audit is clean, the next step is `/spec-close`.
+
+`/spec-retro [focus or NN-slug]` — optional post-spec retrospective on the agent's environment. Audits real session friction against 7 levers (automated checks, navigation, coding standards, steering-file bloat, tool economy, information access, domain vocabulary), enforcing the rule: mechanical errors → deterministic checks, judgement calls → `CODING_STANDARDS.md`, keeping `CLAUDE.md`/`AGENTS.md` thin. Proposes up to 5 ranked fixes and applies only what the human approves.
 
 ### Tickets bridge (optional)
 

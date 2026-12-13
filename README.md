@@ -9,7 +9,7 @@
   <img alt="License" src="https://img.shields.io/github/license/elmerjacobo97/spec-flow-skills">
   <img alt="Latest Release" src="https://img.shields.io/github/v/release/elmerjacobo97/spec-flow-skills">
   <img alt="GitHub Stars" src="https://img.shields.io/github/stars/elmerjacobo97/spec-flow-skills?style=social">
-  <img alt="Skills" src="https://img.shields.io/badge/skills-8-blue">
+  <img alt="Skills" src="https://img.shields.io/badge/skills-9-blue">
 </p>
 
 ## Quick start
@@ -22,14 +22,15 @@ npx skills@latest add elmerjacobo97/spec-flow-skills
 
 | Skill | Description | Argument |
 | --- | --- | --- |
-| `/spec-explore` | Thinks through a fuzzy idea against the real code — options, tradeoffs, no artifacts | `[topic]` |
+| `/spec-explore` | Thinks through a fuzzy idea against the real code — options with tradeoffs (Design It Twice for interfaces), no artifacts | `[topic]` |
 | `/product-spec` | Defines the business case before the technical spec: evidence, metric, 20% version, kill criterion | `[short topic]` |
-| `/spec` | Designs the feature document by asking clarifying questions | — |
+| `/spec` | Designs the feature document via frontier questions with concrete examples, testing seams, and section-by-section confirmation | `[short topic]` |
 | `/spec-edit` | Edits an existing spec in place: impact analysis, one preview confirmation, minimal diff | `<NN-slug> [change]` |
-| `/spec-impl` | Validates the spec is approved and implements it group by group, pausing for review and commit after each group | `<NN-slug> [--one-shot]` |
-| `/spec-close` | Closes an implemented spec: state gate to `Implementado`, project-memory sync, selective commit, then `CloseMode` (local merge or MR flow). Never pushes | `<NN-slug>` |
+| `/spec-impl` | Validates the spec is approved and implements it group by group using vertical-slice TDD at pre-agreed seams | `<NN-slug> [--one-shot]` |
+| `/spec-close` | Closes an implemented spec: state gate to `Implementado`, merge-danger check, thin memory sync, selective commit, then `CloseMode`. Never pushes | `<NN-slug>` |
 | `/spec-status` | Read-only board of all specs: state, progress, dependencies, next action | — |
-| `/spec-verify` | Audits spec ↔ code: completeness, correctness, coherence; reports, never fixes | `<NN-slug>` |
+| `/spec-verify` | Two-axis read-only audit: Spec (completeness, adversarial correctness, scope creep) vs. Standards & Smells; reports, never fixes | `<NN-slug>` |
+| `/spec-retro` | Post-spec environment retrospective: turns mechanical friction into deterministic checks, routes judgement calls to `CODING_STANDARDS.md`, prunes bloat | `[focus or NN-slug]` |
 
 ---
 
@@ -343,6 +344,9 @@ Optionally, add a `specs/README.md` documenting the convention (see the example 
 # local → merge into main (no push) + delete the branch; pr → keep the
 # branch for the MR, then run /spec-close again after it is merged.
 
+# 6. (Optional) If the run hit environment friction, improve the setup
+/spec-retro 03-levels-and-highscores
+
 # Anytime: /spec-status shows every spec — state, progress, dependencies.
 ```
 
@@ -352,8 +356,8 @@ Optionally, add a `specs/README.md` documenting the convention (see the example 
 
 A no-stakes thinking partner for ideas that are not ready for a spec yet:
 
-1. **Investigate** — reads the relevant code and cites what exists today.
-2. **Options** — presents 2-3 concrete approaches with tradeoffs and one recommendation.
+1. **Investigate** — reads the relevant code (and `GLOSSARY.md` if present) and cites what exists today.
+2. **Options** — presents 2-3 concrete approaches with 1-line practical examples, tradeoffs, and an opinionated recommendation. For module/interface design, applies **Design It Twice** (contrasting constraints compared by depth, locality, and seam placement).
 3. **Iterate** — digs deeper across turns while the idea sharpens.
 4. **Handoff** — when the idea is clear enough to boundary it, it points to `/product-spec` (value still unclear) or `/spec` (ready). It creates nothing.
 
@@ -371,9 +375,9 @@ Defines the business case, in a single pass:
 
 Designs the feature document. Goes through four phases:
 
-1. **Context** — reads the project-memory file (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, or `README.md`, whichever exists first) and previous specs.
-2. **Clarification** — asks questions in blocks of 3-5 until the feature is clearly defined.
-3. **Section by section development** — generates and confirms each spec section before moving on.
+1. **Context** — reads the project-memory file (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, or `README.md`, whichever exists first), `GLOSSARY.md` if present, and previous specs.
+2. **Clarification** — runs dynamic rounds on the material ambiguity frontier (facts come from code, minor defaults are listed instead of opening new rounds), grounding every technical option with a 1-line concrete example (`Ex:`) and confirming **Testing seams** before drafting.
+3. **Section by section development** — generates and confirms each spec section before moving on, including explanatory **Mermaid** diagrams (`flowchart`, `sequenceDiagram`, or `stateDiagram-v2`), **Expand–Contract** groups for wide refactors, and ADR callouts.
 4. **Save** — writes the file in `specs/NN-slug.md` with status `Draft`.
 
 #### `/spec-edit <NN-name> [what-to-change]`
@@ -396,7 +400,7 @@ Implements an approved spec. Goes through four phases:
 1. **Identify** — locates the spec file.
 2. **Validate** — verifies the status is `Approved`. If not, it stops.
 3. **Resolve branch** — reuses the active ticket work branch (`feat/...`, `fix/...`) when one is present; otherwise creates and switches to `spec-NN-slug`.
-4. **Implement** — group by group. Ticks each step `- [x]` inside the spec as it completes a group, then stops with a mini-summary so you can review and commit. Say "continue" for the next group. Verifies the acceptance criteria with real evidence at the end and closes with a summary. It only stops mid-group on an ambiguity or a step that breaks the project.
+4. **Implement** — group by group using vertical-slice TDD (red → green, one step at a time) at the spec's pre-agreed **Testing seams** (see `skills/engineering/spec-impl/testing.md` for anti-patterns and graduated verification cadence). Ticks each step `- [x]` inside the spec as it completes a group, then stops with a mini-summary so you can review and commit. Say "continue" for the next group. Verifies the acceptance criteria with real evidence at the end and closes with a summary. It only stops mid-group on an ambiguity or a step that breaks the project.
 
 It never commits, merges, or closes the spec: the final summary hands off to `/spec-verify` and `/spec-close`.
 
@@ -418,8 +422,8 @@ Closes an implemented spec. Runs only when invoked explicitly — it is the only
 1. **Identify** — locates the spec (same flexible matching as the other skills; without an argument it infers from the active `spec-NN-slug` branch or asks).
 2. **State gate** — `Aprobado` → `Implementado` (in the file's own label and language); already `Implementado` → no change; anything else → refuses.
 3. **Attribute changes** — reads `git status --short` and the diff: the spec being closed (`specs/NN-slug.md` + `NN-slug.brief.md`) and the code attributable to its plan always go into the commit; anything unattributable (a dependency you added, a manual edit) stays out by default and is listed on a `No incluidos:` line.
-4. **Sync project memory** — checks the first of `CLAUDE.md` → `AGENTS.md` → `GEMINI.md` → `README.md` and proposes minimal `old → new` edits for facts this spec introduced (new dependencies, modules, commands), or says explicitly that no update is needed. Never a rewrite, never a changelog.
-5. **One compact block, one question** — shows branch, commit message, file count, and memory edits, then asks the mode with lettered options: `A) local` / `B) pr` / `C) cancel`. The answer is the approval; then a selective commit `feat(spec-NN-slug): <objective>` — never `git add -A`.
+4. **Sync project memory** — checks the first of `CLAUDE.md` → `AGENTS.md` → `GEMINI.md` → `README.md` (plus `GLOSSARY.md` if present) and proposes minimal `old → new` edits for facts this spec introduced (new dependencies, modules, commands), or says explicitly that no update is needed. Keeps the memory file thin — never a rewrite, never a changelog, never linter-worthy prose rules.
+5. **One compact block, one question** — shows branch, commit message, file count, **Merge Danger** (`Risk: two-way | one-way door · blast radius`), and memory edits, then asks the mode with numbered options: `1) local` / `2) pr` / `3) cancel`. The answer is the approval; then a selective commit `feat(spec-NN-slug): <objective>` — never `git add -A`.
 6. **Follow `CloseMode`** from `specs/.spec-config.yml`:
    - **`local`** — merges the work branch into the default branch and deletes the local branch. Nothing is pushed.
    - **`pr`** — commits and stops; the branch stays alive for the MR. You push and open it, and when it is merged you run `/spec-close` again: it verifies the merge landed in the default branch, runs `git pull`, and safe-deletes the local branch (`git branch -d`, never `-D`). The remote branch is yours to delete.
@@ -443,12 +447,20 @@ Read-only board of everything in `specs/`:
 
 #### `/spec-verify <NN-name>`
 
-Independent audit of an implementation against its spec — re-runnable at any time, including months later to catch drift:
+Independent two-axis audit of an implementation against its spec — re-runnable at any time, including months later to catch drift:
 
-1. **Index** — plan steps, criteria, decisions, and the data model.
-2. **Evidence** — searches the code for each claim (a checkbox is a claim, not evidence) and runs tests/build/lint when the project defines them.
-3. **Report** — completeness, correctness, coherence; each finding tagged CRITICAL / WARNING / SUGGESTION with a `file:line`.
-4. **Verdict** — plus the mismatch direction: spec stale → `/spec-edit`; code drifted → fix the code. It is read-only: it never fixes anything itself. When the audit is clean, the next step is `/spec-close NN-slug`.
+1. **Index** — plan steps, criteria, testing seams, decisions, data model, and `GLOSSARY.md` (if present).
+2. **Axis 1 — Spec audit** — verifies every claim in code (`file:line`), runs tests/build/lint, checks for **scope creep** in the diff, and runs an adversarial pass with hostile inputs.
+3. **Axis 2 — Standards & Smells audit** — reviews touched code against `CODING_STANDARDS.md` (if present) + the 12-smell Fowler baseline in `skills/engineering/spec-verify/smells.md`, skipping what linters already enforce. Runs as a parallel fresh-context subagent when supported.
+4. **Report & verdict** — presents both axes **separately without re-ranking**, with per-axis counts and the mismatch direction: spec stale → `/spec-edit`; code drifted → fix the code. Read-only: never fixes anything itself. When clean, the next step is `/spec-close NN-slug`.
+
+#### `/spec-retro [focus or NN-slug]`
+
+Optional post-spec retrospective on the agent's environment (not the feature):
+
+1. **Evidence** — inspects real session friction, `CLAUDE.md`/`AGENTS.md`, `CODING_STANDARDS.md`, and existing automated checks.
+2. **Mechanical vs. judgement** — routes mechanical errors to deterministic checks (linters, hooks, tests, CI), routes judgement calls to `CODING_STANDARDS.md` (read during `/spec-verify`), and prunes steering-file bloat/no-ops.
+3. **Ranked proposals** — presents up to 5 concrete fixes ordered by severity and applies only what you approve.
 
 ### Spec states
 

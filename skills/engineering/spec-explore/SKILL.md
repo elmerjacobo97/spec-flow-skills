@@ -37,7 +37,9 @@ Before exploring, check the specs listed above: if the topic is already covered 
 
 Never explore in the abstract when the code can answer. Investigate:
 
+- If `GLOSSARY.md` (or `GLOSSARY-MAP.md`) exists, read it first so options and terminology match the project's domain vocabulary.
 - How does the relevant part work today? Read the files; cite them (`file:line`).
+- When verifying large docs, external APIs, or wide code areas, delegate reading those primary sources to a fresh-context subagent (when supported) so the main conversation stays clean for `/spec`.
 - What patterns and constraints already exist in this project?
 - What would each plausible approach collide with?
 
@@ -48,10 +50,11 @@ If the investigation changes how you understand the topic, say that before answe
 Respond with this shape:
 
 1. **What exists today** — short, with file references, no guessing.
-2. **2–3 concrete options** — each with: what it means in practice, what it costs, what it risks, and how it fits this codebase. More than three options is noise; if the space is bigger, group it.
-3. **A recommendation** — pick one and say why, plainly.
+2. **2–3 concrete options** — each with: what it means in practice (including a 1-line concrete example of how it looks or behaves), what it costs, what it risks, and how it fits this codebase. More than three options is noise; if the space is bigger, group it.
+   - **When designing an interface or module boundary (Design It Twice):** make the options deliberately shaped by contrasting constraints (e.g., *minimal interface* with 1–3 entry points vs. *maximum flexibility* vs. *ergonomics for the most common caller*), and compare them by **depth** (how much complexity sits behind a simple interface), **locality**, and **seam placement** (where behavior can vary or be tested).
+3. **An opinionated recommendation** — pick one (or a concrete hybrid) and say why, plainly. Never hand back a neutral menu.
 
-Then ask focused questions only if a real fork remains. Do not interrogate; the point is to think together. One question at a time, each saying what the answer defines. Never ask what the code can answer — read it and cite it. Draw flows in plain ASCII (`+ - | -->`).
+Then ask focused questions only if a real fork remains. Do not interrogate; the point is to think together. One question at a time, each saying what the answer defines and framed so "yes" accepts your recommendation when a clear default exists. Read the code before asking and cite it. Draw flows in plain ASCII (`+ - | -->`).
 
 ### Phase 4 — Iterate until it crystallizes
 
@@ -64,7 +67,8 @@ Exploration has **no artifacts**: no files, no spec sections, no code, no checkb
 When the idea is concrete enough to boundary it, say so and point at exactly one next step:
 
 - Value or metric still unclear → `/product-spec` first.
-- Clear enough to define scope, plan, and acceptance criteria → `/spec`.
+- A UX or state/logic question still cannot be settled on paper → build a throwaway prototype first (a standalone HTML file for logic/state, or quick UI variants on the real route) to validate the decision before writing the spec.
+- Clear enough to define scope, plan, and acceptance criteria → `/spec` (can stay in this session while context is fresh).
 - Still genuinely fuzzy → keep exploring; say what is missing to move on.
 
 Do not create the spec. The user runs the next skill when ready.

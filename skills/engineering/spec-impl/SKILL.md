@@ -202,7 +202,10 @@ Group 1/M: <name> — starting now.
 
 Then, for each group, from first to last:
 
-1. Implement the group's steps **in order**, without stopping between steps. For each step, write the test for the acceptance criterion it serves before the code. Derive the test from the criterion text, not from the code, and name it after the criterion. Write at most one test per criterion, except for a critical business rule (money, locked or closed records, access scope), which may have one more per failure mode. Skip this only when the project has no test suite or the step is pure copy, styling, or layout.
+1. Implement the group's steps **in order**, without stopping between steps. If `GLOSSARY.md` (or `GLOSSARY-MAP.md`) exists, read it silently so new symbols and files match the project's domain vocabulary.
+   - **Vertical slices (red → green):** for each step, write the failing test for the acceptance criterion it serves before writing the code, then write the minimal code to make it pass. Never write all tests for the group upfront (no horizontal slicing) and keep structural refactoring out of the red-green loop.
+   - **Testing seams & anti-patterns:** exercise the public seam(s) defined in the spec's `Testing seams` block (if absent, state your chosen seam in 1 line — what it catches and leaves out — before the first test). Derive expectations from the criterion text (no tautological formulas), test through public interfaces (no internal mocks or side-channel assertions), and mock only true external boundaries. Read `testing.md` (in this skill's directory) for concrete good/bad examples. Write at most one test per criterion, except for critical business rules (money, locked/closed records, access scope), which may have one more per failure mode. Skip tests only when the project has no test suite or the step is pure copy, styling, or layout.
+   - **Graduated cadence:** run typecheck + the affected test file(s) per step; run the full test suite once at the end of the group.
 2. After each step completes, edit the spec and change that step's `- [ ]` to `- [x]`. One line, nothing else.
 3. When the group's last step is done, give a mini-summary:
 
@@ -232,7 +235,7 @@ Then, for each group, from first to last:
 **Only four reasons to stop mid-run:**
 
 1. **Real ambiguity** the spec does not resolve: describe it exactly, present two or three concrete options, wait for the user's decision. Do not improvise.
-2. **A step fails** or leaves the project broken (tests, build, or the step's own check fail): stop, report what failed, and do **not** mark that step `- [x]`.
+2. **A step fails** or leaves the project broken (tests, build, or the step's own check fail): stop, report what failed, and do **not** mark that step `- [x]`. When diagnosing a failure, never theorize or edit blindly before having a single fast reproducing command that actually fails (*red-capable*); form 2–3 falsifiable hypotheses before instrumenting, remove any temporary debug logs, and if no clean seam exists for a regression test, flag it for `/spec-retro`.
 3. **The user asks for something out of scope:** remind them it is out of this spec's scope, suggest noting it for the next spec, do not implement it on this branch.
 4. **The spec turns out to be wrong or incomplete:** implementing it would require cutting, narrowing, deferring, or adjusting specified behavior, or the work needs more than the spec describes. Stop, describe exactly what does not fit, suggest `/spec-edit`, and do not absorb the change silently.
 
@@ -255,7 +258,8 @@ Files:      <paths touched>
 Why:        <key decisions or deviations during the whole run — or "no deviations">
 Verified:   <acceptance criteria marked [x], with the evidence used>
 Pending:    <criteria left unchecked and why they need human review>
-Next:       optionally run /spec-verify for an independent audit. When it
+Next:       optionally run /clear then /spec-verify NN-slug for a fresh,
+            independent audit without implementation blind spots. When it
             passes, run /spec-close NN-slug to mark the spec Implemented,
             commit the pending changes, and follow CloseMode (local merge
             or branch kept for the MR). Publishing stays manual.
@@ -266,55 +270,10 @@ Next:       optionally run /spec-verify for an independent audit. When it
 ## Summary of expected behavior
 
 ```
-/spec-impl 01-mvp-arkanoid  (on the default branch)
-
-  Phase 1  →  Finds specs/01-mvp-arkanoid.md
-  Phase 2  →  Reads the state → "Approved" (or "Aprobado", etc.) → ✅ continues
-  Phase 3  →  git checkout -b spec-01-mvp-arkanoid → git checkout spec-01-mvp-arkanoid
-              Shows objective, scope, grouped plan and criteria
-  Phase 4  →  Implements group by group: one start confirmation, ticks each step
-              inside the spec, then stops after each group for review + commit
-              Ends by verifying the acceptance criteria and summarizing
-
-/spec-impl 01-mvp-arkanoid --one-shot  (small specs)
-
-  Phase 4  →  Same group logic with no pauses: mini-summary after each group
-              and continues; ends by verifying the acceptance criteria
-
-/spec-impl 01-mvp-arkanoid  (on a ticket work branch, e.g. feat/arkanoid-levels)
-
-  Phase 1  →  Finds specs/01-mvp-arkanoid.md
-  Phase 2  →  Reads the state → "Approved" → ✅ continues
-  Phase 3  →  Current branch is an existing work branch (ticket flow)
-              → stays on feat/arkanoid-levels, does not create spec-01-mvp-arkanoid
-  Phase 4  →  Group by group on the ticket branch, same flow
-
-/spec-impl 02-powerups  (state: Draft / Borrador)
-
-  Phase 1  →  Finds specs/02-powerups.md
-  Phase 2  →  Reads the state → "Draft" → ❌ stops
-              Shows the standard error message
-              Does not create branch, does not touch code
-
-/spec-impl 03-levels-and-highscores  →  then /spec-close 03-levels-and-highscores  (state: Aprobado, CloseMode: local)
-
-  /spec-close  →  State gate: Aprobado → Implementado
-                  Spec files + attributable code go into the commit; unattributable stays out
-                  One compact block + one plain-chat question (numbered options) → commit → merge into main (no push) → delete the local branch
-
-/spec-impl 04-payments  →  then /spec-close 04-payments  (CloseMode: pr)
-
-  /spec-close  →  State gate: Aprobado → Implementado, commit only → branch kept for the MR
-                  Output: git push -u origin spec-04-payments + open the MR (human does both)
-                  Later: /spec-close 04-payments again → git checkout main → git pull → git branch -d
+/spec-impl 01-mvp-arkanoid              → Approved gate → branch → group-by-group (vertical-slice TDD + pause per group) → verify criteria → summary
+/spec-impl 01-mvp-arkanoid --one-shot   → Same group logic with no pauses between groups (still stops on ambiguity, failure, scope, or wrong spec)
+/spec-impl 01-mvp-arkanoid (on feat/..) → Reuses existing ticket work branch; never creates spec-NN-slug
+/spec-impl 02-powerups (state: Draft)   → Aborts at Phase 2; touches neither git nor code
 ```
 
-**Branch creation is controlled by the `AutoCreateBranch` flag** in `specs/.spec-config.yml`. It defaults to `true` (create the branch automatically when starting from the default branch). Set it to `false` to make Phase 3 ask in chat before creating the branch. The existing-work-branch rule (ticket flow) takes precedence over `AutoCreateBranch`: in that case no branch is created and no question is asked.
-
-**The close mode is controlled by the `CloseMode` flag** in the same file, read by `/spec-close`: `local` merges into the default branch and deletes it locally; `pr` commits and keeps the branch for a pull/merge request, with a later cleanup (`git pull` + safe delete) once the MR is merged. When the flag is missing, `/spec-close` asks it as the single question of its close block — commit and merge locally, commit only for the pull request, or cancel — it never assumes, and it never pushes in either mode.
-
-**Flat plans get grouped, not guessed:** if an approved spec has a flat checklist or an older numbered list, Phase 4 proposes a grouping, writes it into the spec after one confirmation, and then implements group by group. The grouping stays in the spec, so a resumed run knows exactly where it stopped.
-
-**`--one-shot`** is the only argument flag. It skips the between-group pauses (and the review they force) for specs small enough that a single review at the end is enough. It never skips the ambiguity and broken-step stops.
-
-**Closing is a separate, explicit command.** `/spec-impl` never commits or merges by itself; the final summary hands off to `/spec-verify` and then `/spec-close NN-slug`. `/spec-close` refuses specs that are not approved or already implemented, asks before touching any change the agent did not make, and follows `CloseMode`: `local` merges and deletes on your machine, `pr` commits and leaves the branch for the MR, with a cleanup (`git pull` + safe delete) once the MR is merged. It never pushes in any mode — publishing always stays in the human's hands — and the single automatic state edit in the whole workflow (`Aprobado` → `Implementado`) lives there, behind one confirmation.
+Closing is a separate, explicit command: `/spec-impl` never commits, merges, or marks the spec Implemented. Hand off to `/spec-verify` and `/spec-close NN-slug`.

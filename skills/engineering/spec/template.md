@@ -58,6 +58,29 @@ Two explicit sub-blocks. **Both are mandatory.**
 
 ---
 
+## Section 2b — Architecture & Flow (Mermaid)
+
+Include 1–2 concise **Mermaid** diagrams explaining what is being built and how modules, requests, or states connect. Use real file/module names from the project. Pick the diagram type that fits best:
+
+- `flowchart LR` / `flowchart TD` — components, pipelines, module boundaries.
+- `sequenceDiagram` — API calls, webhooks, multi-step interactions.
+- `stateDiagram-v2` — lifecycles, UI/entity states and transitions.
+
+````markdown
+## Architecture & Flow
+
+```mermaid
+flowchart LR
+  UI["src/ui/scores.js"] --> Svc["ScoreService.recordScore()"]
+  Svc --> Store["src/persistence.js (save:v1)"]
+  Store -->|private mode| Mem["In-memory fallback"]
+```
+````
+
+Quote node labels that contain parentheses, brackets, or colons so GitHub and Markdown viewers render them cleanly. Omit this section only for trivial single-file specs with no meaningful flow.
+
+---
+
 ## Section 3 — Data model
 
 The concrete structures that appear or change. Use real code, not abstract pseudocode.
@@ -109,16 +132,20 @@ Grouped checkbox steps. Groups are the unit of review: `/spec-impl` implements o
 - Never pre-tick a step. A checked step means "implemented", not "planned".
 - Each step must be commitable on its own.
 - If a step requires more than 30–50 lines of code, split it.
+- **Wide refactors (Expand–Contract):** when a cross-cutting change (renaming a shared symbol, changing a column type) cannot stay green in vertical slices, organize groups as **Expand** (add new alongside old) → **Migrate** (green batches per package/module) → **Contract** (delete old).
 - The last step of the plan is **not** "test everything" — that is the acceptance criteria.
 
 ---
 
 ## Section 5 — Acceptance criteria
 
-Boolean checklist. Each item can be verified with yes or no.
+Start with a brief **Testing seams** block (when the project has a test suite and the spec has testable behavior) naming the public interface(s) tests will exercise, what they catch, and what they leave out. Prefer an existing, high-level seam (ideally one). Then list a boolean checklist where each item can be verified with yes or no.
 
 ```markdown
 ## Acceptance criteria
+
+**Testing seams:**
+- `ScoreService.recordScore()` + `loadHighScores()` — catches scoring rules, persistence round-trips, and fallback on disabled storage; leaves out visual canvas rendering.
 
 - [ ] The game loads without errors in the console.
 - [ ] Breaking a brick adds exactly 10 points.

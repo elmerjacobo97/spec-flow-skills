@@ -77,7 +77,7 @@ If you have no reliable run list (a different session, context compaction, manua
 The close is the last moment the implementation facts are fresh. Check whether the project-memory file still describes the project accurately, and propose the minimum needed.
 
 1. **Find the memory file**, first hit in this order: `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `README.md`. If none exists, report `Memory: no memory file found — skipped` and move on.
-2. **Extract the facts this spec introduced** from the spec itself (`## Data model`, `## Decisions`) and from the pending diff: new dependencies, new modules or directories, new commands or scripts, changed conventions. Only facts introduced by **this** spec — no general cleanup, no rewriting for style.
+2. **Extract the facts this spec introduced** from the spec itself (`## Data model`, `## Decisions`) and from the pending diff: new dependencies, new modules or directories, new commands or scripts, changed conventions. Only facts introduced by **this** spec — no general cleanup, no rewriting for style, and no prose rules that belong in a linter or `CODING_STANDARDS.md` (keep the project-memory file thin). If `GLOSSARY.md` already exists and this spec settled a new canonical domain term, include a 1-line glossary edit too.
 3. **Evaluate always** and be explicit about the outcome:
    - Nothing relevant: `Memory: no update needed — this change adds no dependencies, modules, or commands.` Continue with no edit.
    - Relevant facts: prepare **minimal edits** in the memory file's own language and format, and show them in the confirmation as `old → new` pairs, one line per edit. Never regenerate the file, never turn it into a changelog.
@@ -91,14 +91,17 @@ No phase narration, no progress prelude: the first visible output is the block b
 ```
 Close specs/NN-slug.md — <current state> → <new state>
 
-Branch:  <current branch> → <default branch>
-Commit:  feat(<scope>): <objective from the spec>
-Files:   <N> pending — spec + code attributable to this spec
-Memory:  <CLAUDE.md — N edits>   (or: no changes / no memory file found)
+Branch:   <current branch> → <default branch>
+Commit:   feat(<scope>): <objective from the spec>
+Files:    <N> pending — spec + code attributable to this spec
+Risk:     <two-way | one-way> door · blast radius: <low | medium | high> (<affected consumers/surfaces>)
+Memory:   <CLAUDE.md — N edits>   (or: no changes / no memory file found)
   ~ <edit 1, one line>
   ~ <edit 2>
 Not included: <path, path>       (or: none)
 ```
+
+Compute `Risk:` from the actual diff: `one-way` for destructive/irreversible changes (schema drops, data migrations, public contract breaks), `two-way` for easily revertible changes; blast radius names what breaks if this goes wrong.
 
 **Commit scope.** Use the project's commit format from the memory file when it defines one (e.g. Conventional Commits with the task id as scope: `feat(S1-11): ...`). Find the id in this order: the spec's `Ticket` header line → parsed from the current branch name with the project's branch pattern → ask in the single question below. With no project convention, the scope is `spec-NN-slug`. This skill makes one commit and follows the project's commit *format* only; if the project asks for several commits per task (e.g. one per purpose), that grouping stays with the human or the project's own git-workflow tooling.
 
@@ -132,8 +135,9 @@ Stage the paths selected in Phase 4 (buckets 1–3) plus the approved memory edi
   When the MR is merged, run /spec-close again (or say "cleanup the spec branch")
   and I will: git checkout <default branch> → git pull → git branch -d <branch>.
   ```
+  Include a 3-line PR summary hint right below if helpful (smallest visual/file tree + before/after test or UI evidence + the `Risk:` line above).
 
-State plainly which of the two happened: in `local` mode, the branch was merged locally and deleted and **nothing was pushed**; in `pr` mode, only the commit happened and the branch is waiting for the MR. In both modes, publishing is the human's (`git push`), and the spec is now marked Implemented when that change was applied.
+State plainly which of the two happened: in `local` mode, the branch was merged locally and deleted and **nothing was pushed**; in `pr` mode, only the commit happened and the branch is waiting for the MR. In both modes, publishing is the human's (`git push`), and the spec is now marked Implemented when that change was applied. If the run hit environment friction (flaky checks, unclear repo docs, repeated mistakes), mention `/spec-retro` as an optional follow-up.
 
 ### Post-merge cleanup (pr mode)
 

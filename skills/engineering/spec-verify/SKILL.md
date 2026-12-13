@@ -1,9 +1,9 @@
 ---
 name: spec-verify
-description: Audits whether an implementation matches its spec — completeness, correctness, coherence — with CRITICAL/WARNING/SUGGESTION findings and a mismatch-direction verdict. Read-only. It never edits code, checkboxes, or the state line. Use after /spec-impl, before merging, or later to catch drift.
+description: Read-only two-axis audit of an implementation against its spec: Axis 1 (Spec completeness, correctness, adversarial edge cases, scope creep, coherence) and Axis 2 (Repo standards + Fowler smell baseline), reported separately without re-ranking, plus a mismatch-direction verdict. Never edits code, checkboxes, or the state line.
 disable-model-invocation: true
 argument-hint: <NN-spec-name>
-allowed-tools: Bash(git status:*), Bash(git branch:*), Bash(cat:*), Bash(ls:*)
+allowed-tools: Bash(git status:*), Bash(git branch:*), Bash(git diff:*), Bash(git log:*), Bash(git merge-base:*), Bash(cat:*), Bash(ls:*)
 ---
 
 # /spec-verify — Independent audit of spec against code
@@ -44,24 +44,26 @@ Read the spec completely. Index, by meaning rather than exact wording:
 - The **state** — you need it for the verdict.
 - The **implementation plan**: groups, steps, and which ones are already checked (`- [x]`).
 - The **acceptance criteria** and which ones are checked.
-- The **decisions** section and the **data model** — both are things code can contradict.
+- The **decisions** section, the **testing seams**, and the **data model** — all are things code can contradict.
 - The areas of the codebase the spec touches (files it names, modules it describes).
+- **Optional repo context:** if `GLOSSARY.md` (or `GLOSSARY-MAP.md`) exists, read it for domain terminology checks. Locate any coding standards file (`CODING_STANDARDS.md`, `CONTRIBUTING.md`) for Axis 2.
+- **Diff scope:** determine the implementation diff (`git diff --merge-base <base-branch>` plus any untracked files) if on a feature branch, so Axis 1 can spot scope creep and Axis 2 can review the actual hunks.
 
 If the spec shows **no implementation progress** (nothing checked, state still `Draft` / `In review` / equivalent), say so and stop: there is nothing to verify yet. Suggest `/spec-impl` when it is approved.
 
-### Phase 3 — Gather evidence
+### Phase 3 — Two-axis evidence gathering
 
-Checkboxes are a claim, not evidence. Verify each one against the real code.
+Run **two independent audit axes** so clean code never masks a spec deviation (and vice versa). When your agent supports subagents, run Axis 1 and Axis 2 as **parallel fresh-context subagents** (cap each axis report at ~400 words). When running single-agent, execute Axis 1 completely before starting Axis 2.
 
-For every plan step and every acceptance criterion:
+#### Axis 1 — Spec audit (completeness, correctness, scope creep, coherence)
 
-- Find the code that implements it (search the codebase for the names, files, and behaviors the spec mentions).
-- Note the exact location: `file:line`.
-- If the project defines a test suite, build, or linter (`package.json` scripts, `Makefile`, CI config, or language-standard commands), run the relevant ones and record the exact command and its result. If none is defined, say so — absence of tests is itself a finding.
+Checkboxes are a claim, not evidence. Verify each one against the real code:
 
-Useful searches: symbols from the data model, strings from the decisions (storage keys, event names), file paths the plan names.
+- **Completeness & Correctness:** for every plan step and acceptance criterion, find the code (`file:line`). Run the project's test suite, build, or linter (`package.json`, `Makefile`, CI config) and record the exact command and result. Absence of tests is itself a finding.
+- **Scope creep:** inspect the diff for behavior not requested by the spec (especially anything listed under *Out of scope*). Cite the exact spec line alongside `file:line`.
+- **Coherence:** verify data model names, decisions, testing seams, and `GLOSSARY.md` terms (if present) match the code.
 
-### Phase 3b — Adversarial pass
+#### Phase 3b — Adversarial pass (inside Axis 1)
 
 Switch role: you are an attacker, not an auditor. Your only job is to find an input or state that breaks the implementation. The implementer and its tests share the same blind spots, so do not trust a passing suite as proof.
 
@@ -72,50 +74,67 @@ For each acceptance criterion, business rule, and decision in the spec:
 - Read the code path for each case. If you can show it fails, it is a CRITICAL with `file:line` and the exact input.
 - You may run existing tests or read-only commands. Never write files in the repo.
 
-Report these findings inside the CORRECTNESS dimension.
+Report these findings inside Axis 1 (`CORRECTNESS`).
 
-### Phase 4 — Report
+#### Axis 2 — Standards & Smells audit
 
-Present findings in three dimensions, each finding tagged with severity and evidence:
+Review only the code touched by this spec (its diff or the files it owns) against:
+
+1. **Repo coding standards** (`CODING_STANDARDS.md`, `CONTRIBUTING.md`, or coding rules in `CLAUDE.md`/`AGENTS.md`). Repo standards always override the baseline.
+2. **Fowler smell baseline** — read `smells.md` (in this skill's directory) for the 12 smells and precedence rules. Smells are judgement calls (`SUGGESTION`, or `WARNING` when they create clear maintenance/bug risk), never hard violations.
+3. **Skip what tooling already checks:** omit formatting, lint, or type errors already enforced by the project's automated checks.
+
+### Phase 4 — Report (two separate axes, never merged)
+
+Present Axis 1 and Axis 2 **separately without merging or re-ranking across axes**. Every finding carries a severity, a concrete fix, and `file:line` (plus spec line for Axis 1):
 
 ```
 🔍 spec-verify — specs/NN-slug.md (state: <STATE>)
 
+## AXIS 1 — SPEC
+
 COMPLETENESS
 ✓ 7/7 plan steps checked and evidenced in code
 ✓ 5/6 acceptance criteria found in code
-⚠ WARNING  Criterion "Reloading the page preserves high-scores" —
+⚠ WARNING  Criterion "Reloading the page preserves high-scores" (spec:L42) —
            persistence code not found (searched localStorage/IndexedDB)
 
 CORRECTNESS
 ✓ Implementation matches the spec's intent for level progression
-⚠ WARNING  Edge case from the spec ("empty high-score list") not handled
+⚠ WARNING  Edge case from the spec ("empty high-score list", spec:L45) not handled
            (src/ui/scores.js:44)
-✗ CRITICAL  Score formula adds 5 points, spec says exactly 10
+✗ CRITICAL  Score formula adds 5 points, spec:L40 says exactly 10
            (src/game/scoring.js:12)
 
-COHERENCE
+SCOPE & COHERENCE
 ✓ Decisions reflected: versioned key `save:v1` used (src/persistence.js:8)
 ⚠ SUGGESTION  Spec names the module `src/levels.js`, code calls it `src/stages.js`
+
+## AXIS 2 — STANDARDS & SMELLS
+
+✓ Follows repo standards (no hard violations)
+⚠ SUGGESTION  Feature Envy — `renderScoreboard` reaches into `persistence` internals
+              instead of calling `loadHighScores()` (src/ui/scores.js:28)
 ```
 
 Severity rules:
 
-- **CRITICAL** — the code contradicts the spec or misses something the user would notice. Broken feature, wrong numbers, missing behavior.
-- **WARNING** — gap or risk: edge case unhandled, claim without evidence, missing test coverage for a criterion.
-- **SUGGESTION** — naming, structure, or documentation drift. Nothing is broken.
+- **CRITICAL** — the code contradicts the spec, fails an adversarial case, violates a hard repo standard, or misses something the user would notice.
+- **WARNING** — gap or risk: edge case unhandled, claim without evidence, scope creep, missing test coverage for a criterion, or a smell with real maintenance risk.
+- **SUGGESTION** — naming, structure, documentation drift, or minor smell. Nothing is broken.
 
 ### Phase 5 — Verdict and mismatch direction
 
-Close with a short verdict:
+Close with a short verdict reporting counts and worst finding **per axis**:
 
 ```
 SUMMARY
-Critical: 0 · Warnings: 2 · Suggestions: 1
+Axis 1 (Spec):       Critical: 0 · Warnings: 2 · Suggestions: 1  (worst: missing persistence check)
+Axis 2 (Standards):  Critical: 0 · Warnings: 0 · Suggestions: 1  (worst: Feature Envy in scores.js:28)
 
 Verdict:        safe to merge with warnings
 Mismatch:       none | spec is stale (fix with /spec-edit) | code drifted (fix the code)
-Next:           <concrete step — e.g. fix the findings, then /spec-close NN-slug
+Next:           <concrete step — e.g. fix the findings, then /spec-close NN-slug>
 ```
 
 If any check is `Not verified` and there is no CRITICAL, do not say "safe to merge". Say instead: "No critical issues in the checks that ran; not verified: <checks and reasons>."

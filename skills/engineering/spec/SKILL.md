@@ -36,17 +36,18 @@ This skill must work in any agent (Claude Code, opencode, Codex, Cursor, Gemini 
 Rules:
 
 - One question per decision, with 2–4 concrete options.
-- **Make each question self-explanatory.** The question text carries, in this order and in the user's words (not the implementer's): (a) what you already verified in the code or the conversation, if anything; (b) the decision itself; (c) one sentence saying what the answer defines ("This defines whether we need to send emails"). Never ask something the code can answer — read it and cite it instead.
-- Labels are short and understandable on their own. Each option adds one line with the concrete consequence. If the label is already clear, keep that line minimal — no filler.
-- Ask only about **material ambiguity** (scope, observable behavior, acceptance criteria). For minor details, assume a reasonable default and record it in the spec's decisions section.
-- Follow dependencies: scope → behavior → data → details. Group questions in one message only when they are independent of each other (up to 4); if an answer can change the next question, ask them one at a time. Wait for all answers before continuing.
+- **Make each question self-explanatory.** The question text carries, in this order and in the user's words (not the implementer's): (a) what you already verified in the code or the conversation, if anything; (b) the decision itself; (c) one sentence saying what the answer defines ("This defines whether we need to send emails"). Read the code first and cite facts from it instead of asking what the codebase already knows.
+- **Ground every option with a concrete example.** Labels are short and understandable on their own. Each option states its practical consequence AND adds a 1-line real-world example (`Ex:` / `Ej:`) showing what actually happens, how it is invoked, or what breaks when picking that option — especially for technical or abstract choices. Skip `Ex:` only when the option is already a literal value (like a yes/no or a number).
+- **Frame single decisions for a "yes" default:** when asking one decision with a clear recommendation, phrase it so a plain "yes" accepts the recommendation.
+- **Ask only on the decision frontier:** follow dependencies (scope → behavior → data → seams → details). Group questions in one message only when they are strictly independent (up to 4); if an answer can change or eliminate the next question, hold the dependent question for the next round. Wait for all answers before continuing.
+- Ask only about **material ambiguity** (scope, observable behavior, testing seams, acceptance criteria). For minor details, assume a reasonable default and list it under "assumed unless you say otherwise".
 
 Example of a well-formed decision:
 
-> Today there is no user onboarding flow. Who creates the password of a new user? This defines whether we need to send emails.
+> `@elmo/adapter-tools` has 0 external npm dependencies today. How should we convert the LLM's Markdown into Typst? This defines whether users must install `pandoc` on their machine.
 >
-> 1. Email link (Recommended): the user picks the password from a one-time link; the admin never sees it.
-> 2. Temporary password: the admin sees a generated password and passes it on.
+> 1. Pure TypeScript converter (Recommended): zero external dependencies; covers common Markdown (headings, lists, code, simple tables). *Ex: works out of the box with no extra install, but complex tables with merged cells degrade to plain text.*
+> 2. Shell out to `pandoc`: full extended Markdown support, adds a system binary dependency. *Ex: requires `brew install pandoc`, but LaTeX math, footnotes, and complex tables render verbatim.*
 >
 > Or tell me something else.
 
@@ -55,18 +56,25 @@ Example of a well-formed decision:
 Before asking questions about the feature, make sure you have project context:
 
 1. Read the project-memory file, if one exists. Try in order and stop at the first hit: `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `README.md`. This adapts the skill to whichever agent is running it (Claude Code, Codex, Gemini CLI, etc.).
-2. List the contents of `specs/` to see which specs already exist and how they are numbered.
-3. If previous specs exist, read at least the two most recent ones to pick up the project's conventions.
-4. Check whether a `specs/NN-slug.brief.md` exists whose slug matches the feature being described. If it does, read it — it carries the business case (evidence, metric, kill criterion) produced by `/product-spec`, and this technical spec must reuse its exact `NN-slug` (see Phase 4, step 1) rather than being assigned a new number. If no matching brief exists and the feature's value or audience is not already obvious from the conversation, mention that `/product-spec` exists for this — but do not require it or block on it.
-5. If the feature is still a fuzzy idea rather than a description (several approaches, unclear tradeoffs), suggest exploring it first with `/spec-explore` — it reads the code and creates nothing.
+2. If `GLOSSARY.md` (or `GLOSSARY-MAP.md`) exists, read it silently so the spec uses the project's canonical domain terms. Do not ask to create one if it is absent; only offer to add a newly resolved domain term if a glossary already exists.
+3. List the contents of `specs/` to see which specs already exist and how they are numbered.
+4. If previous specs exist, read at least the two most recent ones to pick up the project's conventions.
+5. Check whether a `specs/NN-slug.brief.md` exists whose slug matches the feature being described. If it does, read it — it carries the business case (evidence, metric, kill criterion) produced by `/product-spec`, and this technical spec must reuse its exact `NN-slug` (see Phase 4, step 1) rather than being assigned a new number. If no matching brief exists and the feature's value or audience is not already obvious from the conversation, mention that `/product-spec` exists for this — but do not require it or block on it.
+6. If the feature is still a fuzzy idea rather than a description (several approaches, unclear tradeoffs), suggest exploring it first with `/spec-explore` — it reads the code and creates nothing.
 
 If the `$ARGUMENTS` argument comes in empty, ask the user for an initial **single-sentence** description of what they want to build. If the description does not fit in one sentence, that is the first signal that the feature is too big — suggest splitting it before continuing.
 
 ### Phase 2 — Clarify through questions
 
-This is the most important phase of the command. Your job here is to **detect ambiguities and ask**, not to assume.
+This is the most important phase of the command. Your job here is to **resolve material ambiguities in rounds** without guessing in silence — and without turning it into an endless interrogation.
 
-Ask using the Question protocol: group independent questions (up to 4 per call), but go one at a time when an answer conditions the next. After each call, wait for all the answers before continuing. Stop as soon as there is enough clarity — do not exhaust every branch.
+Work the decision tree in **rounds** using the Question protocol:
+
+- **What belongs in a round:** only **material ambiguities** whose prerequisites are already settled (the decision frontier) — scope, observable behavior, important error/edge cases, data contracts, and testing seams.
+- **What stays out of rounds (prevents endless loops):**
+  - Facts the codebase can answer → read the code and cite them; never ask.
+  - Minor details with an obvious default → list them under *"Assumed unless you say otherwise"* instead of opening another round.
+- **Dynamic rounds:** group up to 4 strictly independent questions per round and wait for all answers. Each round's answers reshape the tree: if an answer unlocks a new material ambiguity that could not be asked earlier, ask the next round. If no new material ambiguity remains, stop — never invent questions to fill a quota.
 
 **Question categories you should always consider:**
 
@@ -75,6 +83,7 @@ Ask using the Question protocol: group independent questions (up to 4 per call),
 - **Integration:** Does this feature depend on previous specs? Does it modify something existing or only add?
 - **Persistence:** Is anything saved between sessions? Where? With what versioning?
 - **UX and states:** What does it look like when it works? What does it look like when it fails? Are there intermediate states?
+- **Testing seams:** Which public interface(s) will tests exercise (prefer an existing, high-level seam — ideally one)? Propose the seam with a 1-line note on what it catches and what it leaves out, and confirm it before drafting the plan. Skip when the project has no test suite or the spec is pure copy/layout.
 - **Risks:** What can break this? What happens in the degraded case?
 - **Tracking:** Does this spec belong to a tracker or sprint task, and what is its id? Ask only when the project-memory file shows an id convention (e.g. branch `feature/{id}-...`) or the user already mentioned an id; otherwise skip silently. The answer becomes the `Ticket` header line.
 - **Closed decisions:** Is there any decision the user has already made and does not want to reopen?
@@ -87,13 +96,14 @@ Ask using the Question protocol: group independent questions (up to 4 per call),
 
 **When to stop asking:**
 
-Stop when you can answer these three questions without assuming anything:
+Stop as soon as the **material ambiguity frontier is empty** — meaning you can answer all four below without silently assuming any behavioral decision:
 
-1. Which files will appear or change?
+1. Which files and modules will appear or change?
 2. What is the first executable step and what is the last one?
-3. How do I verify the feature is finished?
+3. What are the testing seams (if tests apply) and how do I verify the feature is finished?
+4. Are there any unresolved edge cases or branches unlocked by the user's last answers?
 
-If you still cannot answer one of them, keep asking.
+When the frontier is empty, briefly list any minor defaults you are assuming and ask once in plain chat whether everything is covered to move to Phase 3 (e.g. "No more open questions — ready to draft the spec section by section, or is there an edge case we haven't covered?"). Do not start Phase 3 until the user confirms.
 
 ### Phase 3 — Develop the spec section by section
 
@@ -103,16 +113,17 @@ Strict order:
 
 1. **Header** (state, dependencies, ticket id when known, date, one-sentence objective). The one-sentence objective is critical — if it does not fit in one sentence, go back to Phase 2.
 2. **Scope** (what is in and what is NOT). The "not in" must be explicit.
-3. **Data model** (concrete structures with real names). If the feature introduces no new data, skip this section and say so explicitly.
-4. **Implementation plan** (groups of checkbox steps: `### Group N — <name>` + `- [ ] N.M ...`; each step leaves the system functional and each group is a reviewable, commitable chunk — `/spec-impl` ticks them off as it implements).
-5. **Acceptance criteria** (boolean checklist, not aspirational). One observable behavior per criterion. Include at least one error or edge case when it applies, not only the happy path, and ask the user which case would hurt most if it broke.
-6. **Decisions taken and discarded** (with brief justification).
-7. **Identified risks** (only if applicable — if no relevant risks exist, skip it).
+3. **Architecture & Flow (Mermaid)** — one or two concise ` ```mermaid ` diagrams (`flowchart`, `sequenceDiagram`, or `stateDiagram-v2`) showing what we are building and how real modules, data, or states interact. Quote labels containing special characters like parentheses or brackets. Omit only for trivial single-file specs with no meaningful flow.
+4. **Data model** (concrete structures with real names). If the feature introduces no new data, skip this section and say so explicitly.
+5. **Implementation plan** (groups of checkbox steps: `### Group N — <name>` + `- [ ] N.M ...`; each step leaves the system functional and each group is a reviewable, commitable chunk — `/spec-impl` ticks them off as it implements). For wide cross-cutting refactors where vertical slices cannot stay green, structure groups as **Expand** (add new alongside old) → **Migrate** (green batches per module) → **Contract** (remove old).
+6. **Acceptance criteria** (boolean checklist, not aspirational, preceded by a brief **Testing seams** line naming the public seam(s), what they catch, and what they leave out when tests apply). One observable behavior per criterion. Include at least one error or edge case when it applies, not only the happy path, and ask the user which case would hurt most if it broke.
+7. **Decisions taken and discarded** (with brief justification). If a decision meets all three ADR criteria — hard to reverse, surprising without context, and a real trade-off — and the repo already uses `docs/adr/`, note that it merits a short ADR once saved.
+8. **Identified risks** (only if applicable — if no relevant risks exist, skip it).
 
 **After each section:**
 
-- Show the draft inside a ```` ```markdown ```` fence so it displays verbatim even in terminals that do not render markdown, and is copyable. Keep your comments and the approval question outside the fence, as plain text.
-- Draw any flow or diagram in plain ASCII (`+ - | -->`); Unicode box glyphs misalign across terminals.
+- Show the draft inside a ```` ```markdown ```` fence (use four backticks ```` ````markdown ```` when the section contains a nested ` ```mermaid ` or code block) so it displays verbatim and is copyable. Keep your comments and the approval question outside the fence, as plain text.
+- Use **Mermaid** (` ```mermaid `) for all diagrams written into the spec file (`flowchart`, `sequenceDiagram`, or `stateDiagram-v2` — readable in GitHub, VS Code, and Markdown viewers). Reserve plain ASCII only for throwaway inline sketches in chat.
 - Ask one short confirmation in plain chat, in the user's language (e.g. "Does it look right, or should I adjust something?").
 - If the user requests changes, apply them and show again.
 - Only move to the next section once the user confirms. A short "sí" / "dale" / "ok" counts; silence does not.
@@ -149,7 +160,7 @@ When all sections are confirmed:
    - Path of the created file.
    - Reminder: the spec is in `Draft` state. Change it to `Approved` once you have re-read it.
    - If you just created `specs/.spec-config.yml`, mention it exists and that `AutoCreateBranch` defaults to `true` (set it to `false` to control branch creation yourself).
-   - Next step: once reviewed and approved, run `/spec-impl NN-slug` to implement it.
+   - Next step: once reviewed and approved, run `/clear` (the saved spec file is the source of truth; a fresh window produces cleaner code) and then `/spec-impl NN-slug` to implement it.
    - To change the spec later, use `/spec-edit NN-slug` — it edits in place, keeps the state human-owned, and warns when re-approval is needed.
    - Optional before implementing: split the spec into tracker tickets (e.g. Forge, skill `forge-tickets`), one per implementation-plan group, with `Spec: specs/NN-slug.md` in each description. Then either work each ticket — `/spec-impl` reuses the ticket's work branch — or run `/spec-impl NN-slug` directly.
    - **Stop here.** Do not propose implementing the spec, writing code, or taking any further action beyond this confirmation.
@@ -171,8 +182,15 @@ Example of a well-formed block of independent questions:
 
 > Before writing the data model I need to clarify two things:
 >
-> 1. **Persistence.** The game has no saved state today. Where do high scores live? This defines whether we need a storage layer. Options: (a) localStorage, (b) IndexedDB, (c) JSON file. Recommendation: (a), the data fits in <5MB and needs no queries.
-> 2. **Schema versioning.** This defines how we migrate later. Options: (a) version prefix in the key, (b) ignore and rebuild, (c) migrate on load. Recommendation: (a).
+> **Question A — Persistence.** The game has no saved state today. Where do high scores live? This defines whether we need a storage layer.
+> - **A1. localStorage (Recommended):** fits in <5MB, needs no queries. *Ex: `localStorage.getItem('save:v1')` works synchronously with zero setup; cleared if the user wipes browser storage.*
+> - **A2. IndexedDB:** handles large structured data asynchronously. *Ex: requires an async open/transaction wrapper, worth it only if we store replays or >5MB.*
+>
+> **Question B — Schema versioning.** This defines how we migrate later.
+> - **B1. Version prefix in the key (Recommended):** bump `save:v1` → `save:v2` on breaking changes. *Ex: old saves stay untouched and a tiny loader migrates them on read.*
+> - **B2. Discard and rebuild:** ignore incompatible saves. *Ex: zero migration code, but players lose their high scores on a schema change.*
+>
+> Answer with your choices (e.g. `A1, B1`) or tell me something else.
 
 ## Arguments
 
