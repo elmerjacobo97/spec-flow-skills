@@ -1,6 +1,6 @@
 ---
 name: spec-verify
-description: Read-only two-axis audit of an implementation against its spec: Axis 1 (Spec completeness, correctness, adversarial edge cases, scope creep, coherence) and Axis 2 (Repo standards + Fowler smell baseline), reported separately without re-ranking, plus a mismatch-direction verdict. Never edits code, checkboxes, or the state line.
+description: Read-only two-axis audit of an implementation against its spec — Axis 1 (Spec completeness, correctness, adversarial edge cases, scope creep, coherence) and Axis 2 (Repo standards + Fowler smell baseline), reported separately without re-ranking, plus a mismatch-direction verdict. Never edits code, checkboxes, or the state line.
 disable-model-invocation: true
 argument-hint: <NN-spec-name>
 allowed-tools: Bash(git status:*), Bash(git branch:*), Bash(git diff:*), Bash(git log:*), Bash(git merge-base:*), Bash(cat:*), Bash(ls:*)
