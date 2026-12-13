@@ -8,6 +8,8 @@ allowed-tools: Bash(ls:*), Bash(date:*)
 
 # /spec-edit — Guided editor of existing specs
 
+**Language:** reply in the language of the user's prose prompt; if invoked with only a command + spec id/slug (no prose), detect and match the language the target spec file is written in (Spanish spec → Spanish, English spec → English). Keep code, commands, paths, ids, and branch names exactly as written.
+
 This skill revises a spec that already exists. It is not a generator and not an implementer:
 
 - `/spec` creates a spec.
@@ -72,7 +74,7 @@ If it is vague or missing, ask **one block of 2–4 concrete questions** — not
 - **Same goal, better approach, or narrowed scope** → edit this spec.
 - **The intent fundamentally changed, or the scope exploded into different work** → recommend a new spec with `/spec`, and stop there unless the user insists on editing.
 
-Reply in the same language as the initial prompt.
+Keep replies in the language resolved at the top of this skill (user prose first, otherwise the spec's language).
 
 ### Phase 4 — Impact analysis and preview
 

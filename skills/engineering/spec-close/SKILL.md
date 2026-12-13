@@ -8,7 +8,7 @@ allowed-tools: Bash(git status:*), Bash(git branch:*), Bash(git checkout:*), Bas
 
 # /spec-close — Close an implemented spec
 
-Reply in the language of the user's prompt. Keep code, commands, paths, ids, and branch names exactly as written.
+**Language:** reply in the language of the user's prose prompt; if invoked with only a command + spec id/slug (no prose), detect and match the language the target spec file is written in (Spanish spec → Spanish, English spec → English). Keep code, commands, paths, ids, and branch names exactly as written.
 
 Closes the loop after implementation and audit: marks the spec `Implementado`, commits what is still pending, and follows `CloseMode` — a local merge with branch deletion, or a commit that keeps the branch alive for the MR. Publishing is never part of this skill.
 

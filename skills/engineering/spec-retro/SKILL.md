@@ -8,7 +8,7 @@ allowed-tools: Bash(git status:*), Bash(git log:*), Bash(cat:*), Bash(ls:*)
 
 # /spec-retro — Improve the agent's environment after a spec run
 
-Reply in the language of the user's prompt. Keep code, commands, paths, ids, and branch names exactly as written.
+**Language:** reply in the language of the user's prose prompt; if invoked with no prose (bare command or only a spec id/slug), match the language of the target spec (if named) or the predominant language of existing files in `specs/` (or `Language:` in `specs/.spec-config.yml` if set). Keep code, commands, paths, ids, and branch names exactly as written.
 
 When a spec run hits friction — repeated mistakes, slow navigation, broken checks, bloated steering files — the fix is rarely "remind the agent harder next time". The fix is improving the **environment** so the next session gets it right by default.
 

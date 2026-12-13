@@ -8,7 +8,7 @@ allowed-tools: Bash(ls:*), Bash(cat:*)
 
 # /spec-status — Board of all specs
 
-Reply in the language of the user's prompt. Keep code, commands, paths, ids, and branch names exactly as written.
+**Language:** reply in the language of the user's prose prompt; if invoked with no prose, match the predominant language of the existing files in `specs/` (or `Language:` in `specs/.spec-config.yml` if set). Keep code, commands, paths, ids, and branch names exactly as written.
 
 One command, the whole picture: which specs exist, what state each one is in, how much of each plan is implemented, and what the next action is. Read-only — it never edits a spec or changes a state.
 
