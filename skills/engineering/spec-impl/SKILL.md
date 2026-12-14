@@ -8,7 +8,7 @@ allowed-tools: Bash(git status:*), Bash(git branch:*), Bash(git checkout:*), Bas
 
 # /spec-impl — Implementer of approved specs
 
-**Language:** reply in the language of the user's prose prompt; if invoked with only a command + spec id/slug (no prose), detect and match the language the target spec file is written in (Spanish spec → Spanish, English spec → English). Keep code, commands, paths, ids, and branch names exactly as written.
+**Language:** reply in the language of the user's prose prompt; if invoked with only a command + spec id/slug (no prose), detect and match the language the target spec file is written in (Spanish spec → Spanish, English spec → English). **Never mix languages:** translate every heading, label, and field (`Steps:`, `Files:`, `Verified:`, `Pending:`, `How to test:`, `Expect:`, `Next:`) into that single language. Keep only code, commands, paths, ids, literal program strings, and branch names untouched.
 
 ## Session context
 

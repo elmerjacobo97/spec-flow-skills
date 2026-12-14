@@ -8,7 +8,7 @@ allowed-tools: Bash(git status:*), Bash(git branch:*), Bash(git diff:*), Bash(gi
 
 # /spec-verify — Independent audit of spec against code
 
-**Language:** reply in the language of the user's prose prompt; if invoked with only a command + spec id/slug (no prose), detect and match the language the target spec file is written in (Spanish spec → Spanish, English spec → English). Keep code, commands, paths, ids, and branch names exactly as written.
+**Language:** reply in the language of the user's prose prompt; if invoked with only a command + spec id/slug (no prose), detect and match the language the target spec file is written in (Spanish spec → Spanish, English spec → English). **Never mix languages:** translate every heading, label, severity tag (`CRITICAL`/`WARNING`/`SUGGESTION` → e.g. `CRÍTICO`/`ADVERTENCIA`/`SUGERENCIA` in Spanish), and field (`Fix:` → `Solución:`, `Verdict:` → `Veredicto:`) into that single language. Keep only code, commands, paths, ids, literal program strings, and branch names untouched.
 
 `/spec-impl` verifies the acceptance criteria at the end of its own run. This skill is different: it is a **second, independent look**, and it can be re-run at any time — before merging, after a refactor, or months later to catch drift.
 
@@ -46,7 +46,7 @@ Read the spec completely. Index, by meaning rather than exact wording:
 - The **acceptance criteria** and which ones are checked.
 - The **decisions** section, the **testing seams**, and the **data model** — all are things code can contradict.
 - The areas of the codebase the spec touches (files it names, modules it describes).
-- **Optional repo context:** if `GLOSSARY.md` (or `GLOSSARY-MAP.md`) exists, read it for domain terminology checks. Locate any coding standards file (`CODING_STANDARDS.md`, `CONTRIBUTING.md`) for Axis 2.
+- **Optional repo context:** if `GLOSSARY.md` (or `GLOSSARY-MAP.md`) exists, read it for domain terminology checks. Locate any coding standards file (check `docs/CODING_STANDARDS.md` first, then `CODING_STANDARDS.md` or `CONTRIBUTING.md`) for Axis 2.
 - **Diff scope:** determine the implementation diff (`git diff --merge-base <base-branch>` plus any untracked files) if on a feature branch, so Axis 1 can spot scope creep and Axis 2 can review the actual hunks.
 
 If the spec shows **no implementation progress** (nothing checked, state still `Draft` / `In review` / equivalent), say so and stop: there is nothing to verify yet. Suggest `/spec-impl` when it is approved.
@@ -80,9 +80,10 @@ Report these findings inside Axis 1 (`CORRECTNESS`).
 
 Review only the code touched by this spec (its diff or the files it owns) against:
 
-1. **Repo coding standards** (`CODING_STANDARDS.md`, `CONTRIBUTING.md`, or coding rules in `CLAUDE.md`/`AGENTS.md`). Repo standards always override the baseline.
-2. **Fowler smell baseline** — read `smells.md` (in this skill's directory) for the 12 smells and precedence rules. Smells are judgement calls (`SUGGESTION`, or `WARNING` when they create clear maintenance/bug risk), never hard violations.
-3. **Skip what tooling already checks:** omit formatting, lint, or type errors already enforced by the project's automated checks.
+1. **Repo coding standards** (`docs/CODING_STANDARDS.md` first, then `CODING_STANDARDS.md`, `CONTRIBUTING.md`, or coding rules in `CLAUDE.md`/`AGENTS.md`). Repo standards always override the baseline.
+2. **Sibling module consistency:** compare touched/new files against 1–2 existing sibling modules in the same area (folder placement, layer boundaries, error handling, export style) so architectural conventions are enforced even when no `docs/CODING_STANDARDS.md` exists yet.
+3. **Fowler smell baseline & file/function size** — read `smells.md` (in this skill's directory) for the 12 smells, the smart file/function size thresholds, and precedence rules. Smells are judgement calls (`SUGGESTION`, or `WARNING` when they create clear maintenance/bug risk), never hard violations.
+4. **Skip what tooling already checks:** omit formatting, lint, or type errors already enforced by the project's automated checks.
 
 ### Phase 4 — Report (two separate axes, never merged)
 
@@ -126,6 +127,8 @@ Close with a compact Markdown summary reporting counts and worst finding **per a
 - **Verdict:** safe to merge with warnings
 - **Mismatch:** `none` | `spec is stale` (fix with `/spec-edit`) | `code drifted` (fix the code)
 - **Next:** <concrete step — e.g. fix the findings, then `/spec-close NN-slug`>
+
+If no `docs/CODING_STANDARDS.md` (or root `CODING_STANDARDS.md`) exists in the repo, add a single optional 1-line note at the end mentioning that `/spec-retro` can generate a short project-tailored `docs/CODING_STANDARDS.md` from this codebase's real conventions if desired.
 
 If any check is `Not verified` and there is no CRITICAL, do not say "safe to merge". Say instead: "No critical issues in the checks that ran; not verified: <checks and reasons>."
 

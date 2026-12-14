@@ -4,7 +4,7 @@ Used by **Axis 2 (Standards & Smells)** of `/spec-verify`.
 
 ## Precedence rules
 
-1. **Repo standards win:** if the repository has `CODING_STANDARDS.md`, `CONTRIBUTING.md`, or explicit coding rules in `CLAUDE.md`/`AGENTS.md`, those override this baseline.
+1. **Repo standards win:** if the repository has `docs/CODING_STANDARDS.md` (or root `CODING_STANDARDS.md`, `CONTRIBUTING.md`, or explicit coding rules in `CLAUDE.md`/`AGENTS.md`), those override this baseline.
 2. **Smells are judgement calls, never hard violations:** tag smells as `SUGGESTION` (or `WARNING` only when they introduce clear maintenance or bug risk). Hard violations of explicit repo standards are `WARNING` or `CRITICAL` depending on impact.
 3. **Skip what tooling already enforces:** never report formatting, unused imports, or lint/type errors that the project's linter, formatter, or typechecker already checks.
 
@@ -22,3 +22,12 @@ Used by **Axis 2 (Standards & Smells)** of `/spec-verify`.
 - **Message Chains:** `a.b().c().d()` coupling caller to object graph → expose one direct method on the owning module.
 - **Middle Man:** pass-through wrapper that adds no invariants or leverage → delete it and call the underlying module directly.
 - **Refused Bequest:** subclass/adapter ignores or throws on part of the interface it implements → narrow the interface or prefer composition.
+
+## Smart File & Function Size Checks
+
+Apply only to production files created or modified by this spec (skip generated files, lockfiles, snapshots, pure data/i18n tables, and long test suites). Repo limits in `docs/CODING_STANDARDS.md` always override these defaults:
+
+- **Large file (> ~400–500 lines):** `SUGGESTION` *only* if it mixes distinct responsibilities.
+- **God file (> ~800–1000 lines):** `WARNING` — strong signal of `Divergent Change` and hard for humans/agents to maintain.
+- **Long nested function (> ~60–80 lines with deep branching/nesting):** `SUGGESTION` or `WARNING`.
+- **Anti-noise rule:** never flag line count blindly. Name the **distinct responsibilities** mixed inside the file/function and the **concrete seam** to split along — if a file is cohesive and splitting would create shallow wrappers, do not flag it.

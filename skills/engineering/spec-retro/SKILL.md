@@ -8,7 +8,7 @@ allowed-tools: Bash(git status:*), Bash(git log:*), Bash(cat:*), Bash(ls:*)
 
 # /spec-retro — Improve the agent's environment after a spec run
 
-**Language:** reply in the language of the user's prose prompt; if invoked with no prose (bare command or only a spec id/slug), match the language of the target spec (if named) or the predominant language of existing files in `specs/` (or `Language:` in `specs/.spec-config.yml` if set). Keep code, commands, paths, ids, and branch names exactly as written.
+**Language:** reply in the language of the user's prose prompt; if invoked with no prose (bare command or only a spec id/slug), match the language of the target spec (if named) or the predominant language of existing files in `specs/` (or `Language:` in `specs/.spec-config.yml` if set). **Never mix languages:** translate every heading, label, and category tag into that single language; keep only code, commands, paths, ids, and branch names untouched.
 
 When a spec run hits friction — repeated mistakes, slow navigation, broken checks, bloated steering files — the fix is rarely "remind the agent harder next time". The fix is improving the **environment** so the next session gets it right by default.
 
@@ -28,7 +28,7 @@ Specs available:
 ## Core principle — Mechanical vs. judgement
 
 - **Mechanical errors** (forbidden imports, wrong file location, formatting, missing exports, broken types) → **build a deterministic check** (linter rule, typecheck, pre-commit hook, test, CI step). Do **not** add a prose rule to `CLAUDE.md` / `AGENTS.md`.
-- **Judgement calls** (module boundaries, naming conventions, error-handling style) → place in `CODING_STANDARDS.md`, which `/spec-verify` reads during review — keeping `CLAUDE.md` / `AGENTS.md` thin for `/spec-impl` where context pressure is highest.
+- **Judgement calls** (module boundaries, naming conventions, error-handling style, file-size limits) → place in `docs/CODING_STANDARDS.md` (or root `CODING_STANDARDS.md` if the repo already uses that path), which `/spec-verify` reads during review — keeping `CLAUDE.md` / `AGENTS.md` thin for `/spec-impl` where context pressure is highest.
 
 ---
 
@@ -38,7 +38,7 @@ Specs available:
 
 Ground every finding in what actually happened in this session or exists in the repo — never invent generic advice.
 
-1. Read the project-memory file (first hit: `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `README.md`) and `CODING_STANDARDS.md` if present.
+1. Read the project-memory file (first hit: `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `README.md`) and `docs/CODING_STANDARDS.md` (or root `CODING_STANDARDS.md`) if present.
 2. Inspect existing automated checks (`package.json` scripts, `Makefile`, CI workflows, pre-commit config) to see what is already enforced and what is broken or unwired.
 3. If `$ARGUMENTS` names a spec (`NN-slug`, `NN`, or slug), read `specs/NN-slug.md` to check for deviations or recurring friction points.
 4. Review the current session's friction: detours, wrong guesses, test failures, repeated corrections, or verbose instructions that made no difference.
@@ -49,8 +49,8 @@ Evaluate only what produced real friction, ordered from highest to lowest levera
 
 1. **Automated checks:** mechanical mistakes that a linter, typecheck, hook, or CI script would catch automatically. Also flag a repo with zero automated guardrails.
 2. **Navigation & hidden dependencies:** places where the agent hunted across files or hit an undocumented coupling → add a 1-line navigation pointer to the project-memory file.
-3. **Coding standards (judgement calls):** recurring style or architecture corrections → record in `CODING_STANDARDS.md` (read at `/spec-verify` time, not implementation time).
-4. **Steering-file bloat & no-ops:** rules in `CLAUDE.md`/`AGENTS.md` that are outdated, duplicated, already discoverable from `package.json`/`--help`, or ignored no-ops → propose deleting or moving them.
+3. **Coding standards (judgement calls):** recurring style, architecture, or file-size corrections → record in `docs/CODING_STANDARDS.md` (read at `/spec-verify` time, not implementation time). If `docs/CODING_STANDARDS.md` does not exist yet and real project conventions or friction justify it, propose bootstrapping a short, project-tailored `docs/CODING_STANDARDS.md` (30–60 lines inferred from the actual codebase — never a generic boilerplate guide) and create it only if the user approves.
+4. **Steering-file bloat & no-ops:** rules in `CLAUDE.md`/`AGENTS.md` that are outdated, duplicated, already discoverable from `package.json`/`--help`, or ignored no-ops → propose deleting or moving them to `docs/CODING_STANDARDS.md`.
 5. **Tool & context economy:** noisy commands or repeated multi-step inspections that deserve a short script or narrower command.
 6. **Information access:** missing dev-server logs, hard-to-run smoke tests, or blind spots that prevented fast verification.
 7. **Domain vocabulary:** recurring terminology confusion → suggest a minimal `GLOSSARY.md` only when the confusion actually hurt the session.
