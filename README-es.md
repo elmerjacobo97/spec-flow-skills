@@ -368,7 +368,7 @@ Diseña el documento de la feature. Pasa por cuatro fases:
 
 1. **Contexto** — lee el archivo de memoria del proyecto (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md` o `README.md`, el primero que exista), `GLOSSARY.md` si existe y los specs previos.
 2. **Clarificación** — corre rondas dinámicas sobre la frontera de ambigüedad material (los hechos salen del código, los defaults menores se listan sin abrir otra ronda), aterrizando cada opción técnica con un ejemplo práctico de 1 línea (`Ej:`) y confirmando **Testing seams** antes de redactar.
-3. **Desarrollo sección por sección** — genera y confirma cada sección del spec antes de pasar a la siguiente, incluyendo diagramas explicativos en **Mermaid** (`flowchart`, `sequenceDiagram` o `stateDiagram-v2`), grupos **Expand–Contract** para refactors transversales y aviso de decisiones candidatas a ADR.
+3. **Desarrollo sección por sección** — genera y confirma cada sección del spec antes de pasar a la siguiente, incluyendo como máximo un diagrama claro en **Mermaid** (`flowchart`, `sequenceDiagram` o `stateDiagram-v2`) cuando aporta claridad, grupos **Expand–Contract** para refactors transversales y aviso de decisiones candidatas a ADR.
 4. **Guardar** — escribe el archivo en `specs/NN-slug.md` con estado `Borrador`.
 
 #### `/spec-edit <NN-nombre> [qué-cambiar]`

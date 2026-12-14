@@ -377,7 +377,7 @@ Designs the feature document. Goes through four phases:
 
 1. **Context** — reads the project-memory file (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, or `README.md`, whichever exists first), `GLOSSARY.md` if present, and previous specs.
 2. **Clarification** — runs dynamic rounds on the material ambiguity frontier (facts come from code, minor defaults are listed instead of opening new rounds), grounding every technical option with a 1-line concrete example (`Ex:`) and confirming **Testing seams** before drafting.
-3. **Section by section development** — generates and confirms each spec section before moving on, including explanatory **Mermaid** diagrams (`flowchart`, `sequenceDiagram`, or `stateDiagram-v2`), **Expand–Contract** groups for wide refactors, and ADR callouts.
+3. **Section by section development** — generates and confirms each spec section before moving on, including at most one clear **Mermaid** diagram (`flowchart`, `sequenceDiagram`, or `stateDiagram-v2`) when it adds clarity, **Expand–Contract** groups for wide refactors, and ADR callouts.
 4. **Save** — writes the file in `specs/NN-slug.md` with status `Draft`.
 
 #### `/spec-edit <NN-name> [what-to-change]`

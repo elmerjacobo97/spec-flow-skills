@@ -60,7 +60,7 @@ Two explicit sub-blocks. **Both are mandatory.**
 
 ## Section 2b — Architecture & Flow (Mermaid)
 
-Include 1–2 concise **Mermaid** diagrams explaining what is being built and how modules, requests, or states connect. Use real file/module names from the project. Pick the diagram type that fits best:
+Include **at most one** clear, easy-to-scan **Mermaid** diagram showing the main flow or how the key modules connect (aim for ~5–10 nodes so anyone understands it in 5 seconds). Use real file/module names from the project. Pick the single diagram type that explains the feature best:
 
 - `flowchart LR` / `flowchart TD` — components, pipelines, module boundaries.
 - `sequenceDiagram` — API calls, webhooks, multi-step interactions.
@@ -77,7 +77,7 @@ flowchart LR
 ```
 ````
 
-Quote node labels that contain parentheses, brackets, or colons so GitHub and Markdown viewers render them cleanly. Omit this section only for trivial single-file specs with no meaningful flow.
+Quote node labels that contain parentheses, brackets, or colons so GitHub and Markdown viewers render them cleanly. Never add a diagram just for decoration — omit this section if the feature is straightforward and a diagram adds no real clarity.
 
 ---
 
