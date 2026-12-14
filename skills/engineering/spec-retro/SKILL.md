@@ -57,19 +57,19 @@ Evaluate only what produced real friction, ordered from highest to lowest levera
 
 ### Phase 3 — Present ranked proposals
 
-Show **at most 5** concrete proposals, ordered by severity (most impactful first):
+Show **at most 5** concrete proposals, ordered by severity (most impactful first), rendered **directly as clean Markdown in chat** (never wrapped in a code fence; translate headings and labels to the response language):
 
-```
-🔧 spec-retro — Environment improvements
+### 🔧 spec-retro — Environment improvements
 
-1. [Deterministic check] <short title>
-   Symptom: <what actually went wrong in this session or repo>
-   Fix:     <exact change and file path>
+1. **[Deterministic check] `<short title>`**
+   - **Symptom:** <what actually went wrong in this session or repo>
+   - **Fix:** <exact change and file path>
 
-2. [Prune bloat] <short title>
-   Symptom: <exact lines in CLAUDE.md/AGENTS.md that add noise or duplicate tooling>
-   Fix:     <what to remove or move to CODING_STANDARDS.md>
-```
+2. **[Prune bloat] `<short title>`**
+   - **Symptom:** <exact lines in `CLAUDE.md`/`AGENTS.md` that add noise or duplicate tooling>
+   - **Fix:** <what to remove or move to `CODING_STANDARDS.md`>
+
+---
 
 If the session ran smoothly and no real environment gap surfaced, say so plainly and stop — an empty retro is a valid outcome.
 

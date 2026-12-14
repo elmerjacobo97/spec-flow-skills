@@ -122,10 +122,9 @@ Strict order:
 
 **After each section:**
 
-- Show text sections inside a ```` ```markdown ```` fence (use four backticks ```` ````markdown ```` when the section contains a nested code snippet like Data model) so they display verbatim and are copyable. Keep your comments and the approval question outside the fence, as plain text.
-- **Exception for `Architecture & Flow (Mermaid)`:** output the ` ```mermaid ` block **directly in chat — never wrapped inside a `markdown` fence** — so clients that support Mermaid render it visually instead of showing raw syntax. Immediately below it, add 2–3 plain-text lines summarizing the flow so it is also easy to review in plain terminals.
-- Use **Mermaid** (` ```mermaid `) for the diagram written into the spec file (`flowchart`, `sequenceDiagram`, or `stateDiagram-v2` — readable in GitHub, VS Code, and Markdown viewers). Reserve plain ASCII only for throwaway inline sketches in chat.
-- Ask one short confirmation in plain chat, in the user's language (e.g. "Does it look right, or should I adjust something?").
+- Render each section draft **directly as normal Markdown in chat** — never wrap the whole section inside a ` ```markdown ` fence — so headings, tables, checklists, code snippets (` ```ts `, ` ```sql `), and the ` ```mermaid ` diagram render cleanly without horizontal clipping.
+- For **`Architecture & Flow (Mermaid)`**, add 2–3 plain-text lines summarizing the flow right below the diagram so it is also easy to review in plain terminals.
+- Place a horizontal rule (`---`) below the draft, then put any brief comments and your short confirmation question in plain chat in the user's language (e.g. "Does it look right, or should I adjust something?").
 - If the user requests changes, apply them and show again.
 - Only move to the next section once the user confirms. A short "sí" / "dale" / "ok" counts; silence does not.
 

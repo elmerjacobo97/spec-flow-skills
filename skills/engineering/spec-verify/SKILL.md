@@ -86,36 +86,28 @@ Review only the code touched by this spec (its diff or the files it owns) agains
 
 ### Phase 4 — Report (two separate axes, never merged)
 
-Present Axis 1 and Axis 2 **separately without merging or re-ranking across axes**. Every finding carries a severity, a concrete fix, and `file:line` (plus spec line for Axis 1):
+Present Axis 1 and Axis 2 **separately without merging or re-ranking across axes**, rendered **directly as clean Markdown in chat** (never wrapped in a code fence; translate headings and labels to the response language; keep paths, symbols, and `file:line` in backticks). Every finding carries a severity, a concrete fix, and `file:line` (plus spec line for Axis 1):
 
-```
-🔍 spec-verify — specs/NN-slug.md (state: <STATE>)
+### 🔍 spec-verify — `specs/NN-slug.md` (state: `<STATE>`)
 
-## AXIS 1 — SPEC
+#### Axis 1 — Spec
 
-COMPLETENESS
-✓ 7/7 plan steps checked and evidenced in code
-✓ 5/6 acceptance criteria found in code
-⚠ WARNING  Criterion "Reloading the page preserves high-scores" (spec:L42) —
-           persistence code not found (searched localStorage/IndexedDB)
+- **Completeness**
+  - ✓ 7/7 plan steps checked and evidenced in code
+  - ✓ 5/6 acceptance criteria found in code
+  - ⚠ **WARNING** — Criterion "Reloading the page preserves high-scores" (`spec:L42`): persistence code not found (searched `localStorage`/`IndexedDB`).
+- **Correctness**
+  - ✓ Implementation matches the spec's intent for level progression
+  - ⚠ **WARNING** — Edge case from the spec ("empty high-score list", `spec:L45`) not handled (`src/ui/scores.js:44`).
+  - ✗ **CRITICAL** — Score formula adds 5 points, `spec:L40` says exactly 10 (`src/game/scoring.js:12`).
+- **Scope & Coherence**
+  - ✓ Decisions reflected: versioned key `save:v1` used (`src/persistence.js:8`).
+  - ⚠ **SUGGESTION** — Spec names the module `src/levels.js`, code calls it `src/stages.js`.
 
-CORRECTNESS
-✓ Implementation matches the spec's intent for level progression
-⚠ WARNING  Edge case from the spec ("empty high-score list", spec:L45) not handled
-           (src/ui/scores.js:44)
-✗ CRITICAL  Score formula adds 5 points, spec:L40 says exactly 10
-           (src/game/scoring.js:12)
+#### Axis 2 — Standards & Smells
 
-SCOPE & COHERENCE
-✓ Decisions reflected: versioned key `save:v1` used (src/persistence.js:8)
-⚠ SUGGESTION  Spec names the module `src/levels.js`, code calls it `src/stages.js`
-
-## AXIS 2 — STANDARDS & SMELLS
-
-✓ Follows repo standards (no hard violations)
-⚠ SUGGESTION  Feature Envy — `renderScoreboard` reaches into `persistence` internals
-              instead of calling `loadHighScores()` (src/ui/scores.js:28)
-```
+- ✓ Follows repo standards (no hard violations)
+- ⚠ **SUGGESTION** — Feature Envy: `renderScoreboard` reaches into `persistence` internals instead of calling `loadHighScores()` (`src/ui/scores.js:28`).
 
 Severity rules:
 
@@ -125,17 +117,15 @@ Severity rules:
 
 ### Phase 5 — Verdict and mismatch direction
 
-Close with a short verdict reporting counts and worst finding **per axis**:
+Close with a compact Markdown summary reporting counts and worst finding **per axis**:
 
-```
-SUMMARY
-Axis 1 (Spec):       Critical: 0 · Warnings: 2 · Suggestions: 1  (worst: missing persistence check)
-Axis 2 (Standards):  Critical: 0 · Warnings: 0 · Suggestions: 1  (worst: Feature Envy in scores.js:28)
+#### Summary
 
-Verdict:        safe to merge with warnings
-Mismatch:       none | spec is stale (fix with /spec-edit) | code drifted (fix the code)
-Next:           <concrete step — e.g. fix the findings, then /spec-close NN-slug>
-```
+- **Axis 1 (Spec):** Critical: 0 · Warnings: 2 · Suggestions: 1 *(worst: missing persistence check)*
+- **Axis 2 (Standards):** Critical: 0 · Warnings: 0 · Suggestions: 1 *(worst: Feature Envy in `scores.js:28`)*
+- **Verdict:** safe to merge with warnings
+- **Mismatch:** `none` | `spec is stale` (fix with `/spec-edit`) | `code drifted` (fix the code)
+- **Next:** <concrete step — e.g. fix the findings, then `/spec-close NN-slug`>
 
 If any check is `Not verified` and there is no CRITICAL, do not say "safe to merge". Say instead: "No critical issues in the checks that ran; not verified: <checks and reasons>."
 

@@ -46,21 +46,19 @@ Do not modify anything while reading.
 
 ### Phase 3 — Render the board
 
-Show a table sorted by `NN`, plus a briefs section:
+Show a **real Markdown table** sorted by `NN`, plus a briefs section (render directly in chat — never wrap the table in a code fence; translate headings and column labels to the response language):
 
-```
-📋 Specs — N found
+### 📋 Specs — N found
 
 | # | Slug | Ticket | State | Plan | Criteria | Depends on | Next |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 01 | mvp-arkanoid | — | Implementado | 6/6 | 5/5 | — | done |
-| 02 | powerups | — | Borrador | 0/4 | 0/3 | 01 | review and approve |
-| 03 | levels | S2-03 | En revisión | 2/5 | 0/4 | 01, 02 | keep drafting with /spec |
-| 04 | billing | S4-06 | Aprobado | 0/6 | 0/5 | — | run /spec-impl |
+| 01 | `mvp-arkanoid` | — | Implementado | 6/6 | 5/5 | — | done |
+| 02 | `powerups` | — | Borrador | 0/4 | 0/3 | 01 | review and approve |
+| 03 | `levels` | `S2-03` | En revisión | 2/5 | 0/4 | 01, 02 | keep drafting with `/spec` |
+| 04 | `billing` | `S4-06` | Aprobado | 0/6 | 0/5 | — | run `/spec-impl` |
 
-Briefs without a spec:
-- 05-push-notifications.brief.md (optional step: run /spec 05)
-```
+**Briefs without a spec:**
+- `05-push-notifications.brief.md` *(optional step: run `/spec 05`)*
 
 If a table gets too wide, keep the columns above; they are the ones that matter.
 

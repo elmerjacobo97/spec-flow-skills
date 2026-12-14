@@ -162,15 +162,13 @@ Once you have confirmed the state means `Approved`:
    - Any affirmative reply: create/switch to the branch exactly as in the `true` case above.
    - A refusal, or no clear answer: **do not create any branch.** Say you will implement on the current branch (the one shown in the session context above) and ask whether to continue there. Do not improvise — wait for the answer.
 
-6. Visually confirm to the user the spec is ready and which branch is active:
+6. Visually confirm to the user the spec is ready and which branch is active, rendered as clean Markdown (translate labels to the response language):
 
-   ```
-   ✅ Ready to implement.
+   ### ✅ Ready to implement
 
-   Spec:   specs/NN-slug.md
-   Branch: <branch>  (active)   (← e.g. "spec-NN-slug (created, default)", "feature/S1-11-users (created, project convention)", "<branch> (resumed)", or "feat/<slug> (existing ticket branch)")
-   State:  Approved   (← echo back the actual value found in the spec)
-   ```
+   - **Spec:** `specs/NN-slug.md`
+   - **Branch:** `<branch>` (active — e.g. `created, default` / `created, project convention` / `resumed` / `existing ticket branch`)
+   - **State:** `Approved` *(echo back the actual value found in the spec)*
 
 7. **Do not start implementing yet.** First show the spec summary to the user so they have it fresh. Extract and show:
    - The **objective** (the line after `**Objective:**` / `**Objetivo:**` / equivalent label).
@@ -207,15 +205,17 @@ Then, for each group, from first to last:
    - **Testing seams & anti-patterns:** exercise the public seam(s) defined in the spec's `Testing seams` block (if absent, state your chosen seam in 1 line — what it catches and leaves out — before the first test). Derive expectations from the criterion text (no tautological formulas), test through public interfaces (no internal mocks or side-channel assertions), and mock only true external boundaries. Read `testing.md` (in this skill's directory) for concrete good/bad examples. Write at most one test per criterion, except for critical business rules (money, locked/closed records, access scope), which may have one more per failure mode. Skip tests only when the project has no test suite or the step is pure copy, styling, or layout.
    - **Graduated cadence:** run typecheck + the affected test file(s) per step; run the full test suite once at the end of the group.
 2. After each step completes, edit the spec and change that step's `- [ ]` to `- [x]`. One line, nothing else.
-3. When the group's last step is done, give a mini-summary:
+3. When the group's last step is done, give a compact Markdown mini-summary (never wrap it in a code fence; translate labels to the response language; list touched files as bullet points, never comma-separated):
 
-   ```
-   ✅ Group N/M completed — <name>
+   ### ✅ Group N/M completed — <name>
 
-   Files: <paths touched>
-   What:  <one or two lines>
-   Why:   <key decisions or deviations, each with its reason — or "no deviations">
-   ```
+   - **Files:**
+     - `<path>`
+     - `<path>`
+   - **What:** <one or two lines>
+   - **Why:** <key decisions or deviations, each with its reason — or "no deviations">
+
+   ---
 
    End the summary with one natural question in the user's language, e.g. "Want me to continue with Group N+1 once you've reviewed?"
 
@@ -250,13 +250,14 @@ Then, for each group, from first to last:
 
 **Final summary (chat only — do not append it to the spec):**
 
-Render it as **clean Markdown** (translate section headings and labels into the response language; keep commands, paths, ids, and branch names exact):
+Render it **directly as clean Markdown in chat** — never wrap the summary in a ` ```markdown ` fence. Translate section headings and labels into the response language; keep commands, paths, ids, and branch names exact; always list files as bullet points (never comma-separated):
 
-````markdown
 ### ✅ Spec implemented — M/M groups completed
 
 - **Steps:** N/N completed (spec checkboxes updated)
-- **Files:** `<path>`, `<path>`
+- **Files:**
+  - `<path>`
+  - `<path>`
 - **Why:** <key decisions or deviations during the whole run — or "no deviations">
 - **Verified:** <acceptance criteria marked [x], with the evidence used>
 - **Pending:** <criteria left unchecked and why they need human review>
@@ -274,8 +275,9 @@ Render it as **clean Markdown** (translate section headings and labels into the 
 1. <how to start/invoke the app or CLI + exact input> — **Expect:** <observable result>
 2. <edge/error case when applicable> — **Expect:** <observable result>
 
-**Next:** optionally run `/clear` then `/spec-verify NN-slug` for a fresh, independent audit without implementation blind spots. When it passes, run `/spec-close NN-slug` to mark the spec Implemented, commit the pending changes, and follow `CloseMode` (local merge or branch kept for the MR). Publishing stays manual.
-````
+---
+
+- **Next:** optionally run `/clear` then `/spec-verify NN-slug` for a fresh, independent audit without implementation blind spots. When it passes, run `/spec-close NN-slug` to mark the spec Implemented, commit the pending changes, and follow `CloseMode` (local merge or branch kept for the MR). Publishing stays manual.
 
 Build **How to test** from real commands discovered in the repo (`package.json`, `Makefile`, `pyproject.toml`, `Cargo.toml`, `CLAUDE.md`) and from the spec's acceptance criteria (especially any **Pending** items requiring human verification). Never invent commands that do not exist in the project.
 

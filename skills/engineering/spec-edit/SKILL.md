@@ -62,7 +62,7 @@ Read the spec file completely before touching anything. Build a mental index of:
 
 If the change request is already clear and specific (e.g. "remove the combo system from the plan"), skip to Phase 4.
 
-If it is vague or missing, ask **one block of 2–4 concrete questions** — not a long interview. Each question states what the answer defines, and never asks what the spec or code already answers. Show the preview inside a ```` ```markdown ```` fence so it displays verbatim in any terminal. Examples of the right shape:
+If it is vague or missing, ask **one block of 2–4 concrete questions** — not a long interview. Each question states what the answer defines, and never asks what the spec or code already answers. Examples of the right shape:
 
 1. What exactly changes — scope, plan, criteria, decisions, or several?
 2. What must stay exactly as it is?
@@ -80,16 +80,18 @@ Keep replies in the language resolved at the top of this skill (user prose first
 
 This is the core of the skill. Map the change to the spec's sections before writing a single character.
 
-**Affected sections.** For each section the change touches, show a concise preview:
+**Affected sections.** Render the preview directly as clean Markdown (not inside a ` ```markdown ` fence), using ` ```diff ` blocks per affected section:
 
-```
-## Preview
+### Preview — `specs/NN-slug.md`
 
-### Scope — in
+**Scope — in**
+```diff
 - <old line>
 + <new line>
+```
 
-### Implementation plan — Group 2
+**Implementation plan — Group 2**
+```diff
 - <step 2.2 as it is now>
 + <step 2.2 as it would be>
 ```
@@ -107,11 +109,9 @@ This is the core of the skill. Map the change to the spec's sections before writ
 - If the state is `Approved` or the equivalent: announce that after this edit the spec needs the human to re-approve it (the state line is human-owned; see Phase 5).
 - If the state is `Implemented` or the equivalent: warn that the code may now diverge from the spec, and that the spec should be re-approved before `/spec-impl` runs again.
 
-**One confirmation.** Show the complete preview — edits plus cascades — and ask once:
+**One confirmation.** Show the complete preview — edits plus cascades — followed by `---` and ask once in plain chat in the user's language:
 
-```
-Shall I apply these edits to specs/NN-slug.md?
-```
+> Shall I apply these edits to `specs/NN-slug.md`?
 
 Plain chat, in the user's language. Any affirmative reply applies them; a change request revises the preview first.
 
@@ -140,18 +140,16 @@ Fix nothing beyond the confirmed preview without asking first.
 
 ### Phase 7 — Summary and advisory
 
-Close with a compact summary in chat, in the same language as the conversation:
+Close with a compact Markdown summary in chat (translate headings and labels to the response language; keep paths and commands exact — do not wrap the summary in a code fence):
 
-```
-✅ Spec updated: specs/NN-slug.md
+### ✅ Spec updated — `specs/NN-slug.md`
 
-Changed:  <section>: <what changed> — per affected section
-Why:      <the motivating change, one line>
-Cascades: <sections updated to stay coherent, or "none">
-Advisory: <"re-approval needed (was Approved)" | "code drift risk (was Implemented)" | "none">
-Next:     re-read the file. If it was Approved, re-approve it manually when you are happy.
-          To continue implementation, run /spec-impl NN-slug — it resumes from the first unchecked step.
-```
+- **Changed:**
+  - `<section>`: <what changed>
+- **Why:** <the motivating change, one line>
+- **Cascades:** <sections updated to stay coherent, or "none">
+- **Advisory:** <"re-approval needed (was Approved)" | "code drift risk (was Implemented)" | "none">
+- **Next:** re-read the file. If it was Approved, re-approve it manually when you are happy. To continue implementation, run `/spec-impl NN-slug` — it resumes from the first unchecked step.
 
 ---
 

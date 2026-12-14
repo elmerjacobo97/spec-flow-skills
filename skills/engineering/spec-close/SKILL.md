@@ -86,20 +86,21 @@ The close is the last moment the implementation facts are fresh. Check whether t
 
 ### Phase 6 — One confirmation, one question
 
-No phase narration, no progress prelude: the first visible output is the block below, written in the user's language and kept this compact. Resolve the memory edits first, then present:
+No phase narration, no progress prelude: the first visible output is the compact Markdown block below (never wrap it in a code fence; translate headings and labels to the response language; list `Not included` files as bullet points when present):
 
-```
-Close specs/NN-slug.md — <current state> → <new state>
+### Close `specs/NN-slug.md` — `<current state>` → `<new state>`
 
-Branch:   <current branch> → <default branch>
-Commit:   feat(<scope>): <objective from the spec>
-Files:    <N> pending — spec + code attributable to this spec
-Risk:     <two-way | one-way> door · blast radius: <low | medium | high> (<affected consumers/surfaces>)
-Memory:   <CLAUDE.md — N edits>   (or: no changes / no memory file found)
-  ~ <edit 1, one line>
-  ~ <edit 2>
-Not included: <path, path>       (or: none)
-```
+- **Branch:** `<current branch>` → `<default branch>`
+- **Commit:** `feat(<scope>): <objective from the spec>`
+- **Files:** `<N>` pending — spec + code attributable to this spec
+- **Risk:** `<two-way | one-way>` door · blast radius: `<low | medium | high>` (<affected consumers/surfaces>)
+- **Memory:** `<CLAUDE.md — N edits>` *(or: no changes / no memory file found)*
+  - `<edit 1, one line>`
+  - `<edit 2>`
+- **Not included:** *(list as sub-bullets when present, or `none`)*
+  - `<path>`
+
+---
 
 Compute `Risk:` from the actual diff: `one-way` for destructive/irreversible changes (schema drops, data migrations, public contract breaks), `two-way` for easily revertible changes; blast radius names what breaks if this goes wrong.
 
@@ -123,19 +124,20 @@ Stage the paths selected in Phase 4 (buckets 1–3) plus the approved memory edi
 ### Phase 8 — Finish according to the mode
 
 - **`local`:** if the current branch **is** the default branch, there is nothing to merge — skip both merge and deletion. Otherwise `git checkout <default branch>` then `git merge <branch>` (fast-forward when possible). On any conflict: stop, report the conflicting files, leave the repository on the default branch, and never resolve the conflict or force anything by yourself. Then delete the local branch: `git branch -d <branch>` (safe delete; it refuses unmerged branches). If the branch is a ticket branch (`feat/…`, `fix/…` — anything that is not `spec-NN-slug`), ask before deleting it. If `-d` fails, report why and stop. **Never use `-D`.**
-- **`pr`:** do not merge, do not delete. Close with the exact next commands for the human:
-  ```
-  ✅ Committed on <branch>. Branch kept for the MR.
+- **`pr`:** do not merge, do not delete. Close with clean Markdown (translate labels to the response language) and a copyable ` ```bash ` block for the human's next commands:
 
-  Next (yours — I never push):
-    git push -u origin <branch>
-    open the MR → <default branch>
-    (if your project has a git-workflow skill or instructions, you can ask it to do this)
+  ### ✅ Committed on `<branch>` — branch kept for the MR
 
-  When the MR is merged, run /spec-close again (or say "cleanup the spec branch")
-  and I will: git checkout <default branch> → git pull → git branch -d <branch>.
+  **Next (yours — I never push):**
+
+  ```bash
+  git push -u origin <branch>
   ```
-  Include a 3-line PR summary hint right below if helpful (smallest visual/file tree + before/after test or UI evidence + the `Risk:` line above).
+
+  - Open the MR → `<default branch>` *(or ask your project's git-workflow skill to open it)*
+  - After the MR is merged, run `/spec-close` again (or say "cleanup the spec branch") to run `git checkout <default branch>` → `git pull` → `git branch -d <branch>`.
+
+  Include a 3-line PR summary hint right below if helpful (smallest visual/file tree + before/after test or UI evidence + the **Risk** line above).
 
 State plainly which of the two happened: in `local` mode, the branch was merged locally and deleted and **nothing was pushed**; in `pr` mode, only the commit happened and the branch is waiting for the MR. In both modes, publishing is the human's (`git push`), and the spec is now marked Implemented when that change was applied. If the run hit environment friction (flaky checks, unclear repo docs, repeated mistakes), mention `/spec-retro` as an optional follow-up.
 
