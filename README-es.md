@@ -27,7 +27,7 @@ npx skills@latest add elmerjacobo97/spec-flow-skills
 | `/spec` | Diseña el documento de la feature con preguntas por frontera, ejemplos concretos, testing seams y confirmación sección por sección | `[tema corto]` |
 | `/spec-edit` | Edita un spec existente en el lugar: análisis de impacto, un preview, un solo diff mínimo | `<NN-slug> [cambio]` |
 | `/spec-impl` | Valida que el spec esté aprobado y lo implementa por grupos usando TDD en vertical slices sobre seams pre-acordados | `<NN-slug> [--one-shot]` |
-| `/spec-close` | Cierra un spec implementado: gate de estado a `Implementado`, lectura de riesgo de merge, memoria ligera, commit selectivo y `CloseMode`. Nunca pushea | `<NN-slug>` |
+| `/spec-close` | Cierra un spec implementado: gate a `Implementado`, riesgo de merge, memoria ligera, commits separados por propósito y merge local opcional (o solo spec para `/git-flow`). Nunca pushea ni abre PRs | `<NN-slug>` |
 | `/spec-status` | Tablero read-only de todos los specs: estado, progreso, dependencias, próxima acción | — |
 | `/spec-verify` | Auditoría read-only en dos ejes: Spec (completitud, pasadas adversariales, scope creep) vs. Standards & Smells; reporta, nunca arregla | `<NN-slug>` |
 | `/spec-retro` | Retrospectiva post-spec del entorno del agente: convierte fricción mecánica en checks deterministas, mueve judgement calls a `CODING_STANDARDS.md` y poda bloat | `[foco o NN-slug]` |
@@ -328,12 +328,10 @@ Opcionalmente, añade un `specs/README.md` que documente la convención (ver el 
 # 5. Ciérralo
 /spec-close 03-niveles-y-highscores
 
-# Marca el spec Implementado, sincroniza CLAUDE.md/AGENTS.md cuando el
-# cambio agregó dependencias, módulos o comandos, y commitea lo pendiente
-# (preguntando antes por los cambios que no hizo el agente). CloseMode
-# controla el resto: local → merge a main (sin push) + borra la rama;
-# pr → conserva la rama para el MR, y corres /spec-close otra vez después
-# del merge.
+# Marca el spec Implementado, sincroniza CLAUDE.md/AGENTS.md cuando hace
+# falta, agrupa los cambios pendientes en commits separados por propósito
+# y opcionalmente mergea en local a main (o cierra solo spec y memoria para
+# /git-flow). Nunca pushea ni abre PRs.
 
 # 6. (Opcional) Si la corrida tuvo fricción de entorno, mejora la configuración del proyecto
 /spec-retro 03-niveles-y-highscores
@@ -408,24 +406,12 @@ Nunca commitea, mergea ni cierra el spec: el resumen final pasa la posta a `/spe
 
 #### `/spec-close <NN-nombre>`
 
-Cierra un spec implementado. Corre solo cuando se invoca explícitamente — es el único skill que puede escribir `Implementado`:
+Cierra un spec implementado — enfocado solo en la spec (nunca pushea ni abre PRs):
 
-1. **Identificar** — localiza el spec (mismo matching flexible que los demás; sin argumento lo infiere de la rama `spec-NN-slug` activa o pregunta).
-2. **Gate de estado** — `Aprobado` → `Implementado` (con la etiqueta e idioma del propio archivo); ya `Implementado` → sin cambio; cualquier otro → rechaza.
-3. **Separar cambios** — divide `git status --short` entre los cambios del agente y los ajenos (una dependencia que agregaste, una edición manual). Los ajenos nunca se incluyen ni se revierten sin tu elección explícita por archivo: incluir / ver diff / revertir (solo tracked) / dejar fuera.
-4. **Sincronizar memoria del proyecto** — revisa el primero de `CLAUDE.md` → `AGENTS.md` → `GEMINI.md` → `README.md` (más `GLOSSARY.md` si existe) y propone edits mínimos `old → new` para los hechos que introdujo este spec (dependencias, módulos o comandos nuevos), o dice explícitamente que no hace falta actualizar. Mantiene el archivo de memoria ligero — nunca reescribe, nunca es changelog, nunca mete reglas de linter en prosa.
-5. **Una confirmación** con el preview completo — rama, mensaje de commit, conteo de archivos, **Merge Danger** (`Risk: two-way | one-way door · blast radius`) y edits de memoria — y luego un commit selectivo `feat(spec-NN-slug): <objetivo>` — nunca `git add -A`.
-6. **Seguir `CloseMode`** de `specs/.spec-config.yml`:
-   - **`local`** — mergea la rama de trabajo a la rama default y borra la rama local. No se pushea nada.
-   - **`pr`** — commitea y se detiene; la rama queda viva para el MR. Tú pusheas y lo abres, y cuando se mergea corres `/spec-close` otra vez: verifica que el merge llegó a la default, corre `git pull` y borra la rama local con safe delete (`git branch -d`, nunca `-D`). La rama remota la borras tú.
-
-> **Control del cierre:** `CloseMode` vive en `specs/.spec-config.yml`. Si el flag falta, `/spec-close` pregunta `[l] merge local + borrar / [p] conservar la rama para el MR` en su confirmación — nunca asume. En ambos modos `git push` queda de tu lado.
->
-> ```yaml
-> # specs/.spec-config.yml
-> AutoCreateBranch: true
-> CloseMode: pr
-> ```
+1. **Identificar y gate de estado** — localiza el spec y cambia `Aprobado` → `Implementado` (en el idioma del archivo); rechaza Borrador/En revisión/Obsoleto.
+2. **Agrupar cambios por propósito** — separa los archivos atribuibles de los ajenos (que quedan fuera en **No incluidos**) y agrupa los commits por propósito (`feat`/`fix` + tests, `docs` para spec + memoria, `chore` para config — nunca un mega-commit).
+3. **Sincronizar memoria del proyecto** — revisa `CLAUDE.md` → `AGENTS.md` → `GEMINI.md` → `README.md` (más `GLOSSARY.md` si existe) y propone edits mínimos `old → new` para los hechos que introdujo este spec.
+4. **Una confirmación, una decisión** — muestra los commits planeados, **Riesgo** (`two-way | one-way door · blast radius`), edits de memoria y no incluidos, y te deja elegir: (1) commits agrupados + merge local en `<rama base>` y borrar rama local (`-d`), (2) solo cerrar spec y actualizar memoria (dejando git a `/git-flow` o tu flujo de PR), (3) solo commits agrupados en la rama actual, o (4) cancelar.
 
 #### `/spec-status`
 

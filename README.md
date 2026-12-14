@@ -27,7 +27,7 @@ npx skills@latest add elmerjacobo97/spec-flow-skills
 | `/spec` | Designs the feature document via frontier questions with concrete examples, testing seams, and section-by-section confirmation | `[short topic]` |
 | `/spec-edit` | Edits an existing spec in place: impact analysis, one preview confirmation, minimal diff | `<NN-slug> [change]` |
 | `/spec-impl` | Validates the spec is approved and implements it group by group using vertical-slice TDD at pre-agreed seams | `<NN-slug> [--one-shot]` |
-| `/spec-close` | Closes an implemented spec: state gate to `Implementado`, merge-danger check, thin memory sync, selective commit, then `CloseMode`. Never pushes | `<NN-slug>` |
+| `/spec-close` | Closes an implemented spec: state gate to `Implementado`, merge-danger check, thin memory sync, separate commits by purpose, optional local merge (or spec-only for `/git-flow`). Never pushes or opens PRs | `<NN-slug>` |
 | `/spec-status` | Read-only board of all specs: state, progress, dependencies, next action | — |
 | `/spec-verify` | Two-axis read-only audit: Spec (completeness, adversarial correctness, scope creep) vs. Standards & Smells; reports, never fixes | `<NN-slug>` |
 | `/spec-retro` | Post-spec environment retrospective: turns mechanical friction into deterministic checks, routes judgement calls to `CODING_STANDARDS.md`, prunes bloat | `[focus or NN-slug]` |
@@ -338,11 +338,10 @@ Optionally, add a `specs/README.md` documenting the convention (see the example 
 # 5. Close it
 /spec-close 03-levels-and-highscores
 
-# Marks the spec Implementado, syncs CLAUDE.md/AGENTS.md when the change
-# added dependencies, modules, or commands, and commits what is pending
-# (asking first about changes it did not make). CloseMode controls the rest:
-# local → merge into main (no push) + delete the branch; pr → keep the
-# branch for the MR, then run /spec-close again after it is merged.
+# Marks the spec Implementado, syncs CLAUDE.md/AGENTS.md when needed,
+# groups pending changes into separate commits by purpose, and optionally
+# merges locally into main (or closes spec & memory only for /git-flow).
+# Never pushes or opens PRs.
 
 # 6. (Optional) If the run hit environment friction, improve the setup
 /spec-retro 03-levels-and-highscores
@@ -417,24 +416,12 @@ It never commits, merges, or closes the spec: the final summary hands off to `/s
 
 #### `/spec-close <NN-name>`
 
-Closes an implemented spec. Runs only when invoked explicitly — it is the only skill allowed to write `Implementado`:
+Closes an implemented spec — focused on the spec itself (never pushes or opens PRs):
 
-1. **Identify** — locates the spec (same flexible matching as the other skills; without an argument it infers from the active `spec-NN-slug` branch or asks).
-2. **State gate** — `Aprobado` → `Implementado` (in the file's own label and language); already `Implementado` → no change; anything else → refuses.
-3. **Attribute changes** — reads `git status --short` and the diff: the spec being closed (`specs/NN-slug.md` + `NN-slug.brief.md`) and the code attributable to its plan always go into the commit; anything unattributable (a dependency you added, a manual edit) stays out by default and is listed on a `No incluidos:` line.
-4. **Sync project memory** — checks the first of `CLAUDE.md` → `AGENTS.md` → `GEMINI.md` → `README.md` (plus `GLOSSARY.md` if present) and proposes minimal `old → new` edits for facts this spec introduced (new dependencies, modules, commands), or says explicitly that no update is needed. Keeps the memory file thin — never a rewrite, never a changelog, never linter-worthy prose rules.
-5. **One compact block, one question** — shows branch, commit message, file count, **Merge Danger** (`Risk: two-way | one-way door · blast radius`), and memory edits, then asks the mode with numbered options: `1) local` / `2) pr` / `3) cancel`. The answer is the approval; then a selective commit `feat(spec-NN-slug): <objective>` — never `git add -A`.
-6. **Follow `CloseMode`** from `specs/.spec-config.yml`:
-   - **`local`** — merges the work branch into the default branch and deletes the local branch. Nothing is pushed.
-   - **`pr`** — commits and stops; the branch stays alive for the MR. You push and open it, and when it is merged you run `/spec-close` again: it verifies the merge landed in the default branch, runs `git pull`, and safe-deletes the local branch (`git branch -d`, never `-D`). The remote branch is yours to delete.
-
-> **Close control:** `CloseMode` lives in `specs/.spec-config.yml`. When the flag is absent, `/spec-close` asks `A) local / B) pr / C) cancel` as its single question — it never assumes. With the flag set, the configured mode appears as the recommended option `A)`. In both modes `git push` stays with you.
->
-> ```yaml
-> # specs/.spec-config.yml
-> AutoCreateBranch: true
-> CloseMode: pr
-> ```
+1. **Identify & state gate** — locates the spec and changes `Aprobado` → `Implementado` (in the file's own label and language); refuses Draft/In review/Obsolete.
+2. **Group changes by purpose** — separates attributable files from unrelated edits (which stay out under **Not included**) and groups commits by purpose (`feat`/`fix` + tests, `docs` for spec + memory, `chore` for config — never one mega-commit).
+3. **Sync project memory** — checks `CLAUDE.md` → `AGENTS.md` → `GEMINI.md` → `README.md` (plus `GLOSSARY.md` if present) and proposes minimal `old → new` edits for facts this spec introduced.
+4. **One confirmation, one choice** — shows planned commits, **Risk** (`two-way | one-way door · blast radius`), memory edits, and excluded files, then lets you pick: (1) grouped commits + local merge into `<default branch>` and safe branch delete (`-d`), (2) close spec & memory only (leaving git to `/git-flow` or your PR workflow), (3) grouped commits on current branch only, or (4) cancel.
 
 #### `/spec-status`
 

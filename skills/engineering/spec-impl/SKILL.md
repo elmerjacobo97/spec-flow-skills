@@ -277,7 +277,7 @@ Render it **directly as clean Markdown in chat** — never wrap the summary in a
 
 ---
 
-- **Next:** optionally run `/clear` then `/spec-verify NN-slug` for a fresh, independent audit without implementation blind spots. When it passes, run `/spec-close NN-slug` to mark the spec Implemented, commit the pending changes, and follow `CloseMode` (local merge or branch kept for the MR). Publishing stays manual.
+- **Next:** optionally run `/clear` then `/spec-verify NN-slug` for a fresh, independent audit without implementation blind spots. When it passes, run `/spec-close NN-slug` to mark the spec Implemented, sync memory, and make grouped local commits (with optional local merge, or spec-only if using `/git-flow`). Publishing stays manual.
 
 Build **How to test** from real commands discovered in the repo (`package.json`, `Makefile`, `pyproject.toml`, `Cargo.toml`, `CLAUDE.md`) and from the spec's acceptance criteria (especially any **Pending** items requiring human verification). Never invent commands that do not exist in the project.
 

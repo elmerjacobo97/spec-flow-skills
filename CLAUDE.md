@@ -90,15 +90,14 @@ Changes to an approved spec go through `/spec-edit` and require the human to re-
 
 ### `/spec-close`
 
-Accepts `<NN-slug>` (same flexible matching as the other skills; with no argument it infers from the active `spec-NN-slug` branch or asks). Runs only when invoked explicitly — it is the only skill allowed to write `Implementado`. Flow:
+Accepts `<NN-slug>` (same flexible matching as the other skills; with no argument it infers from the active `spec-NN-slug` branch or asks). Runs only when invoked explicitly — it is the only skill allowed to write `Implementado`. Focused strictly on closing the spec (never pushes, never opens PRs/MRs):
 
 1. State gate: `Aprobado` → `Implementado` (file's own label and language); already `Implementado` → no change; anything else → refuse.
-2. Classify pending changes with `git status --short` into the agent's own vs foreign (manual edits, dependencies) — foreign ones are never included or reverted without explicit approval.
-3. Sync project memory: first hit of `CLAUDE.md` → `AGENTS.md` → `GEMINI.md` → `README.md`. Minimal `old → new` edits for facts this spec introduced (new dependencies, modules, commands); explicit no-op when there is nothing relevant; never a rewrite, never a changelog, no new sections without approval.
-4. One confirmation preview (state, mode, branch, commit message, `Risk:` one-way/two-way door + blast radius, memory edits, foreign changes), then a selective commit `feat(spec-NN-slug): <objetivo>` — approved memory edits travel in the same commit. When the project-memory file defines a commit format, that format wins and the scope is the spec's `Ticket` id (e.g. `feat(S1-11): ...`); one commit only, any per-purpose grouping stays with the human or `git-flow`.
-5. Follow `CloseMode` from `specs/.spec-config.yml`, read at skill-load time (a PR-based workflow declared in the project-memory file overrides it and forces `pr`): `local` merges into the default branch and safe-deletes the local branch (`-d`, never `-D`); `pr` stops after the commit and keeps the branch for the MR; missing flag → asks `[l]/[p]`. On a later run after the MR merged, it verifies the merge landed in the default branch, `git pull`, and deletes the local branch.
+2. Classify pending changes with `git status --short` into attributable vs unattributable (foreign edits stay untouched) and **group attributable files into separate commits by purpose** (`feat`/`fix` + tests, `docs` for spec + memory, `chore` for config — never one mega-commit).
+3. Sync project memory: first hit of `CLAUDE.md` → `AGENTS.md` → `GEMINI.md` → `README.md` (plus `GLOSSARY.md` if present). Minimal `old → new` edits for facts this spec introduced; explicit no-op when nothing relevant.
+4. One confirmation preview (state, branch, planned grouped commits, `Risk:` one-way/two-way door + blast radius, memory edits, unattributable files) with one choice: (1) grouped commits + local merge & safe branch delete (`-d`), (2) close spec & update memory only (leaving git to `/git-flow` or a PR workflow), (3) grouped commits on current branch only, or (4) cancel.
 
-It never pushes — publishing stays manual — and `git push` is deliberately absent from its `allowed-tools`.
+It never pushes or opens PRs — `git push` and `git pull` are absent from its `allowed-tools`.
 
 ### Auxiliary skills
 
