@@ -221,7 +221,7 @@ Then, for each group, from first to last:
 
    On the **last** group, skip the closing question, say that final verification of the acceptance criteria comes next, and continue to the verification below instead of stopping.
 
-4. **Stop and wait for the review.** Do not start the next group until the user answers. Any reply that is not a stop or a change request means go on ("ok", "sigue", "next", "looks good", "dale", a thumbs-up…): no magic word is ever required. If the reply asks for changes to the group, make them first, then ask again.
+4. **Stop and wait for the review (default mode — mandatory).** End your turn right after the question. Never start the next group in the same turn, even if the spec is small, the next group looks trivial, or nothing failed. Only `--one-shot` skips this pause. Do not start the next group until the user answers. Any reply that is not a stop or a change request means go on ("ok", "sigue", "next", "looks good", "dale", a thumbs-up…): no magic word is ever required. If the reply asks for changes to the group, make them first, then ask again.
 5. If a group is interrupted mid-way, the first unchecked `- [ ]` step is where work resumes — including in a later session. Skip steps already marked `- [x]`.
 
 **One-shot mode (`--one-shot`).** Same group logic, but never pause between groups: after each group's mini-summary, continue immediately to the next group. Pause only on one of the stop conditions below. Use it for small specs where reviewing group by group adds no value.
@@ -232,7 +232,7 @@ Then, for each group, from first to last:
 
 **Re-read the spec from disk before each group.** The human may have edited it since you last read it; never rely on the earlier read.
 
-**Only four reasons to stop mid-run:**
+**Only four reasons to stop *inside a group* (the mandatory pause after each group in default mode, step 4 above, is separate and always applies; these four also stop one-shot mode between groups):**
 
 1. **Real ambiguity** the spec does not resolve: describe it exactly, present two or three concrete options, wait for the user's decision. Do not improvise.
 2. **A step fails** or leaves the project broken (tests, build, or the step's own check fail): stop, report what failed, and do **not** mark that step `- [x]`. When diagnosing a failure, never theorize or edit blindly before having a single fast reproducing command that actually fails (*red-capable*); form 2–3 falsifiable hypotheses before instrumenting, remove any temporary debug logs, and if no clean seam exists for a regression test, flag it for `/spec-retro`.
