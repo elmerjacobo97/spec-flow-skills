@@ -90,14 +90,13 @@ Changes to an approved spec go through `/spec-edit` and require the human to re-
 
 ### `/spec-close`
 
-Accepts `<NN-slug>` (same flexible matching as the other skills; with no argument it infers from the active `spec-NN-slug` branch or asks). Runs only when invoked explicitly — it is the only skill allowed to write `Implementado`. Focused strictly on closing the spec (never pushes, never opens PRs/MRs):
+Accepts `<NN-slug>` (same flexible matching as the other skills; with no argument it infers from the active `spec-NN-slug` branch or asks). Runs only when invoked explicitly — it is the only skill allowed to write `Implementado`. Focused strictly on the spec and project memory; all git work (commits, merge, branch cleanup, PRs/MRs) belongs to `/git-flow`:
 
 1. State gate: `Aprobado` → `Implementado` (file's own label and language); already `Implementado` → no change; anything else → refuse.
-2. Classify pending changes with `git status --short` into attributable vs unattributable (foreign edits stay untouched) and **group attributable files into separate commits by purpose** (`feat`/`fix` + tests, `docs` for spec + memory, `chore` for config — never one mega-commit).
-3. Sync project memory: first hit of `CLAUDE.md` → `AGENTS.md` → `GEMINI.md` → `README.md` (plus `GLOSSARY.md` if present). Minimal `old → new` edits for facts this spec introduced; explicit no-op when nothing relevant.
-4. One confirmation preview (state, branch, planned grouped commits, `Risk:` one-way/two-way door + blast radius, memory edits, unattributable files) with one choice: (1) grouped commits + local merge & safe branch delete (`-d`), (2) close spec & update memory only (leaving git to `/git-flow` or a PR workflow), (3) grouped commits on current branch only, or (4) cancel.
+2. Sync project memory: first hit of `CLAUDE.md` → `AGENTS.md` → `GEMINI.md` → `README.md` (plus `GLOSSARY.md` if present). Minimal `old → new` edits for facts this spec introduced; explicit no-op when nothing relevant.
+3. One confirmation preview (state change + memory edits), then applies both and hands off to `/git-flow`.
 
-It never pushes or opens PRs — `git push` and `git pull` are absent from its `allowed-tools`.
+It never commits, merges, pushes, or opens PRs — every git write command is absent from its `allowed-tools`.
 
 ### Auxiliary skills
 
