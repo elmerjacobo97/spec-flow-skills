@@ -1,6 +1,6 @@
 ---
 name: spec-close
-description: Closes an approved or already-implemented spec — state gate to Implementado and minimal project-memory sync (CLAUDE.md/AGENTS.md/README). Never commits, merges, pushes, or opens PRs; git belongs to /git-flow.
+description: Closes an approved or already-implemented spec — state gate to Implementado and minimal project-memory sync (CLAUDE.md/AGENTS.md/README). Never commits, merges, pushes, or opens PRs; git stays with you.
 disable-model-invocation: true
 argument-hint: <NN-spec-name>
 allowed-tools: Bash(git status:*), Bash(git branch:*), Bash(git log:*), Bash(git diff:*), Bash(cat:*), Bash(ls:*)
@@ -10,7 +10,7 @@ allowed-tools: Bash(git status:*), Bash(git branch:*), Bash(git log:*), Bash(git
 
 **Language:** reply in the language of the user's prose prompt; if invoked with only a command + spec id/slug (no prose), detect and match the language the target spec file is written in (Spanish spec → Spanish, English spec → English). **Never mix languages:** translate every heading, label, and option into that single language. Keep only code, commands, paths, ids, and branch names untouched.
 
-Closes the spec loop after implementation and audit: marks the spec `Implementado` and syncs minimal project memory. That is all. It never commits, merges, deletes branches, pushes, or opens PRs/MRs — all git work belongs to `/git-flow` (or your own workflow).
+Closes the spec loop after implementation and audit: marks the spec `Implementado` and syncs minimal project memory. That is all. It never commits, merges, deletes branches, pushes, or opens PRs/MRs — all git work stays with you and your own workflow.
 
 ## Session context
 
@@ -68,13 +68,13 @@ Then ask one natural confirmation question in plain chat in the user's language 
 
 Apply the state edit (`Aprobado` → `Implementado`) and the approved memory edits. Nothing else.
 
-Then state plainly what changed and that nothing was committed. Hand off the git work: the spec, memory, and implementation files are pending in the working tree, ready for `/git-flow` (commit grouping, merge, PR/MR). If the run hit environment friction, mention `/spec-retro` as an optional follow-up.
+Then state plainly what changed and that nothing was committed. Leave the git work to the user: the spec, memory, and implementation files are pending in the working tree, ready to commit, merge, or open a PR/MR with their own workflow. If the run hit environment friction, mention `/spec-retro` as an optional follow-up.
 
 ---
 
 ## Hard rules
 
-- **Never run any git write command** — no `add`, `commit`, `merge`, `checkout`, `branch -d`, `push`, and no PR/MR. That is `/git-flow`'s job.
+- **Never run any git write command** — no `add`, `commit`, `merge`, `checkout`, `branch -d`, `push`, and no PR/MR. Git stays with the user.
 - **Never edit code, tests, or other specs.** Only the state line of the target spec and approved memory files.
 - **Memory edits are minimal and factual.** Never rewrite, never add a changelog, never create new sections without approval.
 - **Never edit the state line outside the gate in Phase 2.**
@@ -87,7 +87,7 @@ Then state plainly what changed and that nothing was committed. Hand off the git
 
   Phase 1–3  →  Finds spec, validates state, computes minimal memory edits
   Phase 4    →  Compact preview (state change + memory edits) + 1 confirmation
-  Phase 5    →  Applies state + memory edits; hands off to /git-flow. No git writes.
+  Phase 5    →  Applies state + memory edits; leaves git to the user. No git writes.
 
 /spec-close 05-draft-feature   (state: Borrador)
 

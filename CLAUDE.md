@@ -90,11 +90,11 @@ Changes to an approved spec go through `/spec-edit` and require the human to re-
 
 ### `/spec-close`
 
-Accepts `<NN-slug>` (same flexible matching as the other skills; with no argument it infers from the active `spec-NN-slug` branch or asks). Runs only when invoked explicitly — it is the only skill allowed to write `Implementado`. Focused strictly on the spec and project memory; all git work (commits, merge, branch cleanup, PRs/MRs) belongs to `/git-flow`:
+Accepts `<NN-slug>` (same flexible matching as the other skills; with no argument it infers from the active `spec-NN-slug` branch or asks). Runs only when invoked explicitly — it is the only skill allowed to write `Implementado`. Focused strictly on the spec and project memory; all git work (commits, merge, branch cleanup, PRs/MRs) stays with the user:
 
 1. State gate: `Aprobado` → `Implementado` (file's own label and language); already `Implementado` → no change; anything else → refuse.
 2. Sync project memory: first hit of `CLAUDE.md` → `AGENTS.md` → `GEMINI.md` → `README.md` (plus `GLOSSARY.md` if present). Minimal `old → new` edits for facts this spec introduced; explicit no-op when nothing relevant.
-3. One confirmation preview (state change + memory edits), then applies both and hands off to `/git-flow`.
+3. One confirmation preview (state change + memory edits), then applies both and leaves git to the user.
 
 It never commits, merges, pushes, or opens PRs — every git write command is absent from its `allowed-tools`.
 

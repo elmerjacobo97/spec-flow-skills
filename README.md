@@ -27,7 +27,7 @@ npx skills@latest add elmerjacobo97/spec-flow-skills
 | `/spec` | Designs the feature document via frontier questions with concrete examples, testing seams, and section-by-section confirmation | `[short topic]` |
 | `/spec-edit` | Edits an existing spec in place: impact analysis, one preview confirmation, minimal diff | `<NN-slug> [change]` |
 | `/spec-impl` | Validates the spec is approved and implements it group by group using vertical-slice TDD at pre-agreed seams | `<NN-slug> [--one-shot]` |
-| `/spec-close` | Closes an implemented spec: state gate to `Implementado` and thin memory sync. Never commits, merges, pushes, or opens PRs; use `/git-flow` for git | `<NN-slug>` |
+| `/spec-close` | Closes an implemented spec: state gate to `Implementado` and thin memory sync. Never commits, merges, pushes, or opens PRs; git stays with you | `<NN-slug>` |
 | `/spec-status` | Read-only board of all specs: state, progress, dependencies, next action | — |
 | `/spec-verify` | Two-axis read-only audit: Spec (completeness, adversarial correctness, scope creep) vs. Standards & Smells; reports, never fixes | `<NN-slug>` |
 | `/spec-retro` | Post-spec environment retrospective: turns mechanical friction into deterministic checks, routes judgement calls to `CODING_STANDARDS.md`, prunes bloat | `[focus or NN-slug]` |
@@ -339,7 +339,7 @@ Optionally, add a `specs/README.md` documenting the convention (see the example 
 /spec-close 03-levels-and-highscores
 
 # Marks the spec Implementado and syncs CLAUDE.md/AGENTS.md when needed.
-# Never touches git: run /git-flow afterwards to commit, merge, or open the PR.
+# Never touches git: commit, merge, or open the PR with your own workflow afterwards.
 
 # 6. (Optional) If the run hit environment friction, improve the setup
 /spec-retro 03-levels-and-highscores
@@ -414,11 +414,11 @@ It never commits, merges, or closes the spec: the final summary hands off to `/s
 
 #### `/spec-close <NN-name>`
 
-Closes an implemented spec — focused on the spec and project memory (never commits, merges, pushes, or opens PRs; that is `/git-flow`):
+Closes an implemented spec — focused on the spec and project memory (never commits, merges, pushes, or opens PRs; git stays with you):
 
 1. **Identify & state gate** — locates the spec and changes `Aprobado` → `Implementado` (in the file's own label and language); refuses Draft/In review/Obsolete.
 2. **Sync project memory** — checks `CLAUDE.md` → `AGENTS.md` → `GEMINI.md` → `README.md` (plus `GLOSSARY.md` if present) and proposes minimal `old → new` edits for facts this spec introduced.
-3. **One confirmation** — shows the state change and memory edits, applies them on approval, and hands off to `/git-flow`.
+3. **One confirmation** — shows the state change and memory edits, applies them on approval, and leaves git to you.
 
 #### `/spec-status`
 

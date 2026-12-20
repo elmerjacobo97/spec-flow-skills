@@ -27,7 +27,7 @@ npx skills@latest add elmerjacobo97/spec-flow-skills
 | `/spec` | Diseña el documento de la feature con preguntas por frontera, ejemplos concretos, testing seams y confirmación sección por sección | `[tema corto]` |
 | `/spec-edit` | Edita un spec existente en el lugar: análisis de impacto, un preview, un solo diff mínimo | `<NN-slug> [cambio]` |
 | `/spec-impl` | Valida que el spec esté aprobado y lo implementa por grupos usando TDD en vertical slices sobre seams pre-acordados | `<NN-slug> [--one-shot]` |
-| `/spec-close` | Cierra un spec implementado: gate a `Implementado` y memoria ligera. Nunca commitea, mergea, pushea ni abre PRs; usa `/git-flow` para git | `<NN-slug>` |
+| `/spec-close` | Cierra un spec implementado: gate a `Implementado` y memoria ligera. Nunca commitea, mergea, pushea ni abre PRs; el git queda en tus manos | `<NN-slug>` |
 | `/spec-status` | Tablero read-only de todos los specs: estado, progreso, dependencias, próxima acción | — |
 | `/spec-verify` | Auditoría read-only en dos ejes: Spec (completitud, pasadas adversariales, scope creep) vs. Standards & Smells; reporta, nunca arregla | `<NN-slug>` |
 | `/spec-retro` | Retrospectiva post-spec del entorno del agente: convierte fricción mecánica en checks deterministas, mueve judgement calls a `CODING_STANDARDS.md` y poda bloat | `[foco o NN-slug]` |
@@ -329,7 +329,7 @@ Opcionalmente, añade un `specs/README.md` que documente la convención (ver el 
 /spec-close 03-niveles-y-highscores
 
 # Marca el spec Implementado y sincroniza CLAUDE.md/AGENTS.md cuando hace
-# falta. No toca git: corre /git-flow después para commitear, mergear o abrir el PR.
+# falta. No toca git: commitea, mergea o abre el PR después con tu propio flujo.
 
 # 6. (Opcional) Si la corrida tuvo fricción de entorno, mejora la configuración del proyecto
 /spec-retro 03-niveles-y-highscores
@@ -404,11 +404,11 @@ Nunca commitea, mergea ni cierra el spec: el resumen final pasa la posta a `/spe
 
 #### `/spec-close <NN-nombre>`
 
-Cierra un spec implementado — enfocado en el spec y la memoria del proyecto (nunca commitea, mergea, pushea ni abre PRs; eso es `/git-flow`):
+Cierra un spec implementado — enfocado en el spec y la memoria del proyecto (nunca commitea, mergea, pushea ni abre PRs; el git queda en tus manos):
 
 1. **Identificar y gate de estado** — localiza el spec y cambia `Aprobado` → `Implementado` (en el idioma del archivo); rechaza Borrador/En revisión/Obsoleto.
 2. **Sincronizar memoria del proyecto** — revisa `CLAUDE.md` → `AGENTS.md` → `GEMINI.md` → `README.md` (más `GLOSSARY.md` si existe) y propone edits mínimos `old → new` para los hechos que introdujo este spec.
-3. **Una confirmación** — muestra el cambio de estado y los edits de memoria, los aplica al aprobar y pasa la posta a `/git-flow`.
+3. **Una confirmación** — muestra el cambio de estado y los edits de memoria, los aplica al aprobar y deja el git en tus manos.
 
 #### `/spec-status`
 
