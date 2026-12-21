@@ -425,7 +425,7 @@ Auditoría independiente en dos ejes de una implementación contra su spec — r
 
 1. **Indexa** — pasos del plan, criterios, *testing seams*, decisiones, modelo de datos y `GLOSSARY.md` (si existe).
 2. **Eje 1 — Auditoría de Spec** — verifica cada afirmación en el código (`file:line`), corre tests/build/lint, detecta **scope creep** en el diff y corre una pasada adversarial con entradas hostiles.
-3. **Eje 2 — Auditoría de Standards & Smells** — revisa el código tocado contra `CODING_STANDARDS.md` (si existe) + el baseline de 12 smells de Fowler en `skills/engineering/spec-verify/smells.md`, omitiendo lo que ya cubren linters. Corre como subagente paralelo con contexto limpio cuando el agente lo soporta.
+3. **Eje 2 — Auditoría de Standards & Smells** — revisa el código tocado contra `CODING_STANDARDS.md` (si existe) + el baseline en `skills/engineering/spec-verify/standards.md` (12 smells de Fowler, tamaño de archivos/funciones, chequeos de seguridad alineados con OWASP), omitiendo lo que ya cubren linters. Corre como subagente paralelo con contexto limpio cuando el agente lo soporta.
 4. **Reporte y veredicto** — presenta ambos ejes **por separado sin re-rankear**, con conteos por eje y dirección del desajuste: spec viejo → `/spec-edit`; código drift → arreglar el código. Es read-only: nunca arregla nada por su cuenta. Cuando está limpia, el siguiente paso es `/spec-close NN-slug`.
 
 #### `/spec-retro [foco o NN-slug]`

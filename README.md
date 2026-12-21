@@ -435,7 +435,7 @@ Independent two-axis audit of an implementation against its spec — re-runnable
 
 1. **Index** — plan steps, criteria, testing seams, decisions, data model, and `GLOSSARY.md` (if present).
 2. **Axis 1 — Spec audit** — verifies every claim in code (`file:line`), runs tests/build/lint, checks for **scope creep** in the diff, and runs an adversarial pass with hostile inputs.
-3. **Axis 2 — Standards & Smells audit** — reviews touched code against `CODING_STANDARDS.md` (if present) + the 12-smell Fowler baseline in `skills/engineering/spec-verify/smells.md`, skipping what linters already enforce. Runs as a parallel fresh-context subagent when supported.
+3. **Axis 2 — Standards & Smells audit** — reviews touched code against `CODING_STANDARDS.md` (if present) + the baseline in `skills/engineering/spec-verify/standards.md` (12 Fowler smells, file/function size, OWASP-aligned security checks), skipping what linters already enforce. Runs as a parallel fresh-context subagent when supported.
 4. **Report & verdict** — presents both axes **separately without re-ranking**, with per-axis counts and the mismatch direction: spec stale → `/spec-edit`; code drifted → fix the code. Read-only: never fixes anything itself. When clean, the next step is `/spec-close NN-slug`.
 
 #### `/spec-retro [focus or NN-slug]`
