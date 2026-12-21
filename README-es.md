@@ -448,7 +448,7 @@ Retrospectiva opcional post-spec sobre el entorno del agente (no sobre la featur
 
 **Cambiar el estado a `Aprobado` es un acto humano deliberado.** Es la única firma del contrato — Claude no puede aprobar su propio trabajo.
 
-> La única escritura de estado que puede hacer el agente es `Aprobado` → `Implementado`, dentro de `/spec-close` — y solo porque lo invocaste y confirmaste el preview.
+> La única escritura de estado que puede hacer el agente es `Aprobado` → `Implementado`, dentro de `/spec-close` — y solo porque lo invocaste.
 
 ---
 

@@ -458,7 +458,7 @@ Optional post-spec retrospective on the agent's environment (not the feature):
 
 **Changing the status to `Approved` is a deliberate human act.** It's the only signature on the contract — Claude can't approve its own work.
 
-> The only state write the agent can make is `Aprobado` → `Implementado`, inside `/spec-close` — and only because you invoked it and confirmed the preview.
+> The only state write the agent can make is `Aprobado` → `Implementado`, inside `/spec-close` — and only because you invoked it.
 
 > Status labels are language-agnostic. `/spec-impl` only requires the status to mean **Approved** — `Approved`, `Aprobado`, or the equivalent in any language all work. Same goes for the other states. Pick the labels your team prefers and stay consistent.
 

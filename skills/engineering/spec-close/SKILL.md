@@ -32,7 +32,7 @@ Specs available in this folder:
 The received argument is: `$ARGUMENTS`
 
 - If it has a value, find the file with the same flexible matching the other skills use: full name (`03-levels-and-highscores`), only the number (`03`), or only the slug (`levels-and-highscores`). If you do not find it, show the available specs and ask for the correct name.
-- If it is empty and the current branch is `spec-NN-slug` (or a branch whose id matches the `Ticket` line of exactly one spec), propose the matching `specs/NN-slug.md` and ask for one confirmation before continuing.
+- If it is empty and the current branch is `spec-NN-slug` (or a branch whose id matches the `Ticket` line of exactly one spec), use the matching `specs/NN-slug.md` directly and mention how it was matched in the final report.
 - If it is empty and there is no obvious match, list the specs available above and ask which one to close. Stop and wait.
 
 ### Phase 2 — State gate
@@ -49,26 +49,20 @@ Read the spec's state line, matching by meaning (any language):
 
 1. Find the project-memory file (first hit: `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `README.md`).
 2. Extract only facts **this** spec introduced: new dependencies, new modules/directories, new commands/scripts, changed conventions. Keep the file thin — never rewrite, never turn it into a changelog, never add prose rules that belong in a linter or `docs/CODING_STANDARDS.md`. If `GLOSSARY.md` already exists and this spec settled a canonical domain term, include a 1-line glossary edit.
-3. Show minimal `old → new` lines in Phase 4, or explicitly report no update needed.
+3. Compute minimal `old → new` lines to apply in Phase 4, or explicitly report no update needed.
 
-### Phase 4 — One confirmation
+### Phase 4 — Apply
 
-No phase narration, no progress prelude: the first visible output is the compact Markdown block below (never wrap it in a code fence; translate headings and labels to the response language; list files as sub-bullets):
+Invoking `/spec-close` is the approval: do not ask for confirmation and do not show a preview first. Apply the state edit (`Aprobado` → `Implementado`) and the minimal memory edits from Phase 3. Nothing else.
 
-### Close `specs/NN-slug.md` — `<current state>` → `<new state>`
+No phase narration: the first visible output is the compact report below (never wrap it in a code fence; translate headings and labels to the response language; list files as sub-bullets):
+
+### Closed `specs/NN-slug.md` — `<previous state>` → `<new state>`
 
 - **Memory:** `<CLAUDE.md — N edits>` *(or: no changes / no memory file found)*
   - `<edit 1, one line>`
 
----
-
-Then ask one natural confirmation question in plain chat in the user's language (e.g. "Apply the state change and these memory edits?"). Any affirmative answer is the approval; a decline or change request edits nothing.
-
-### Phase 5 — Apply
-
-Apply the state edit (`Aprobado` → `Implementado`) and the approved memory edits. Nothing else.
-
-Then state plainly what changed and that nothing was committed. Leave the git work to the user: the spec, memory, and implementation files are pending in the working tree, ready to commit, merge, or open a PR/MR with their own workflow. If the run hit environment friction, mention `/spec-retro` as an optional follow-up.
+Then state that nothing was committed. Leave the git work to the user: the spec, memory, and implementation files are pending in the working tree, ready to commit, merge, or open a PR/MR with their own workflow. If the run hit environment friction, mention `/spec-retro` as an optional follow-up.
 
 ---
 
@@ -78,7 +72,8 @@ Then state plainly what changed and that nothing was committed. Leave the git wo
 - **Never edit code, tests, or other specs.** Only the state line of the target spec and approved memory files.
 - **Memory edits are minimal and factual.** Never rewrite, never add a changelog, never create new sections without approval.
 - **Never edit the state line outside the gate in Phase 2.**
-- **No phase narration.** The first visible output is the Phase 4 block.
+- **No confirmation prompts.** Invoking the skill is the approval; the only stops are the refusals in Phase 1 and Phase 2.
+- **No phase narration.** The first visible output is the Phase 4 report.
 
 ## Summary of expected behavior
 
@@ -86,8 +81,7 @@ Then state plainly what changed and that nothing was committed. Leave the git wo
 /spec-close 03-levels-and-highscores   (state: Aprobado)
 
   Phase 1–3  →  Finds spec, validates state, computes minimal memory edits
-  Phase 4    →  Compact preview (state change + memory edits) + 1 confirmation
-  Phase 5    →  Applies state + memory edits; leaves git to the user. No git writes.
+  Phase 4    →  Applies state + memory edits and reports; leaves git to the user. No git writes.
 
 /spec-close 05-draft-feature   (state: Borrador)
 

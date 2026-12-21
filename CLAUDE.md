@@ -56,7 +56,7 @@ Output file format: `specs/NN-slug.md` with a header block:
 > **Objetivo:** One sentence.
 ```
 
-**Estado** after saving is always `Borrador`. State transitions are human-driven — Claude must never change `**Estado:**` automatically. The single exception is `/spec-close`: it runs only when invoked explicitly, shows a confirmation preview, and is the only skill allowed to write `Implementado`.
+**Estado** after saving is always `Borrador`. State transitions are human-driven — Claude must never change `**Estado:**` automatically. The single exception is `/spec-close`: it runs only when invoked explicitly (the invocation is the approval, no confirmation step), and is the only skill allowed to write `Implementado`.
 
 Valid states: `Borrador` → `En revisión` → `Aprobado` → `Implementado` · `Obsoleto`
 
@@ -94,7 +94,7 @@ Accepts `<NN-slug>` (same flexible matching as the other skills; with no argumen
 
 1. State gate: `Aprobado` → `Implementado` (file's own label and language); already `Implementado` → no change; anything else → refuse.
 2. Sync project memory: first hit of `CLAUDE.md` → `AGENTS.md` → `GEMINI.md` → `README.md` (plus `GLOSSARY.md` if present). Minimal `old → new` edits for facts this spec introduced; explicit no-op when nothing relevant.
-3. One confirmation preview (state change + memory edits), then applies both and leaves git to the user.
+3. Applies both directly (invoking it is the approval) and reports what changed; leaves git to the user.
 
 It never commits, merges, pushes, or opens PRs — every git write command is absent from its `allowed-tools`.
 
