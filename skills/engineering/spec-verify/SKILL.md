@@ -82,7 +82,7 @@ Review only the code touched by this spec (its diff or the files it owns) agains
 
 1. **Repo coding standards** (`docs/CODING_STANDARDS.md` first, then `CODING_STANDARDS.md`, `CONTRIBUTING.md`, or coding rules in `CLAUDE.md`/`AGENTS.md`). Repo standards always override the baseline.
 2. **Sibling module consistency:** compare touched/new files against 1–2 existing sibling modules in the same area (folder placement, layer boundaries, error handling, export style) so architectural conventions are enforced even when no `docs/CODING_STANDARDS.md` exists yet.
-3. **Fowler smell baseline & file/function size** — read `smells.md` (in this skill's directory) for the 12 smells, the smart file/function size thresholds, and precedence rules. Smells are judgement calls (`SUGGESTION`, or `WARNING` when they create clear maintenance/bug risk), never hard violations.
+3. **Baseline (smells, size, security)** — read `standards.md` (in this skill's directory) for the 12 Fowler smells, the smart file/function size thresholds, the security baseline, and precedence rules. Smells are judgement calls (`SUGGESTION`, or `WARNING` when they create clear maintenance/bug risk), never hard violations. Security findings use the baseline's own severity rules and must name the concrete input → sink data flow.
 4. **Skip what tooling already checks:** omit formatting, lint, or type errors already enforced by the project's automated checks.
 
 ### Phase 4 — Report (two separate axes, never merged)
