@@ -44,7 +44,7 @@ Read the spec completely. Index, by meaning rather than exact wording:
 - The **state** — you need it for the verdict.
 - The **implementation plan**: groups, steps, and which ones are already checked (`- [x]`).
 - The **acceptance criteria** and which ones are checked.
-- The **decisions** section, the **testing seams**, and the **data model** — all are things code can contradict.
+- The **decisions** section, the **testing seams**, the **data model**, and the **interface** (if present) — all are things code can contradict.
 - The areas of the codebase the spec touches (files it names, modules it describes).
 - **Optional repo context:** if `GLOSSARY.md` (or `GLOSSARY-MAP.md`) exists, read it for domain terminology checks. Locate any coding standards file (check `docs/CODING_STANDARDS.md` first, then `CODING_STANDARDS.md` or `CONTRIBUTING.md`) for Axis 2.
 - **Diff scope:** determine the implementation diff (`git diff --merge-base <base-branch>` plus any untracked files) if on a feature branch, so Axis 1 can spot scope creep and Axis 2 can review the actual hunks.
@@ -61,7 +61,7 @@ Checkboxes are a claim, not evidence. Verify each one against the real code:
 
 - **Completeness & Correctness:** for every plan step and acceptance criterion, find the code (`file:line`). Run the project's test suite, build, or linter (`package.json`, `Makefile`, CI config) and record the exact command and result. Absence of tests is itself a finding.
 - **Scope creep:** inspect the diff for behavior not requested by the spec (especially anything listed under *Out of scope*). Cite the exact spec line alongside `file:line`.
-- **Coherence:** verify data model names, decisions, testing seams, and `GLOSSARY.md` terms (if present) match the code.
+- **Coherence:** verify data model names, interface components and new dependencies, decisions, testing seams, and `GLOSSARY.md` terms (if present) match the code.
 
 #### Phase 3b — Adversarial pass (inside Axis 1)
 

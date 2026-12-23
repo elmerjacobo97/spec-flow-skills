@@ -83,6 +83,8 @@ Work the decision tree in **rounds** using the Question protocol:
 - **Integration:** Does this feature depend on previous specs? Does it modify something existing or only add?
 - **Persistence:** Is anything saved between sessions? Where? With what versioning?
 - **UX and states:** What does it look like when it works? What does it look like when it fails? Are there intermediate states?
+- **UI building blocks:** Which existing screen or component does it copy? Which interactions need a decision (drag and drop, multi-select, dialog vs page)? Is there a reference in another project? Skip when the feature has no screen.
+- **New dependencies:** Does anything need a package the project lacks? Compare it with what is already installed and with writing it by hand, check that its version is compatible with the project, and ask before adding it to the spec.
 - **Testing seams:** Which public interface(s) will tests exercise (prefer an existing, high-level seam — ideally one)? Propose the seam with a 1-line note on what it catches and what it leaves out, and confirm it before drafting the plan. Skip when the project has no test suite or the spec is pure copy/layout.
 - **Risks:** What can break this? What happens in the degraded case?
 - **Tracking:** Does this spec belong to a tracker or sprint task, and what is its id? Ask only when the project-memory file shows an id convention (e.g. branch `feature/{id}-...`) or the user already mentioned an id; otherwise skip silently. The answer becomes the `Ticket` header line.
@@ -96,12 +98,13 @@ Work the decision tree in **rounds** using the Question protocol:
 
 **When to stop asking:**
 
-Stop as soon as the **material ambiguity frontier is empty** — meaning you can answer all four below without silently assuming any behavioral decision:
+Stop as soon as the **material ambiguity frontier is empty** — meaning you can answer all five below without silently assuming any behavioral decision:
 
 1. Which files and modules will appear or change?
 2. What is the first executable step and what is the last one?
 3. What are the testing seams (if tests apply) and how do I verify the feature is finished?
 4. Are there any unresolved edge cases or branches unlocked by the user's last answers?
+5. Which existing components are reused, and which new components or packages are added (if any)?
 
 When the frontier is empty, briefly list any minor defaults you are assuming and ask once in plain chat whether everything is covered to move to Phase 3 (e.g. "No more open questions — ready to draft the spec section by section, or is there an edge case we haven't covered?"). Do not start Phase 3 until the user confirms.
 
@@ -115,10 +118,11 @@ Strict order:
 2. **Scope** (what is in and what is NOT). The "not in" must be explicit.
 3. **Architecture & Flow (Mermaid)** — **at most one** clear, easy-to-read ` ```mermaid ` diagram (`flowchart`, `sequenceDiagram`, or `stateDiagram-v2`) showing the core flow or module interaction at a glance (keep it compact — roughly 5–10 nodes, no visual clutter). Quote labels containing special characters like parentheses or brackets. Never add a diagram just to fill space: omit this section when the feature is simple enough that plain text is clearer.
 4. **Data model** (concrete structures with real names). If the feature introduces no new data, skip this section and say so explicitly.
-5. **Implementation plan** (groups of checkbox steps: `### Group N — <name>` + `- [ ] N.M ...`; each step leaves the system functional and each group is a reviewable, commitable chunk — `/spec-impl` ticks them off as it implements). For wide cross-cutting refactors where vertical slices cannot stay green, structure groups as **Expand** (add new alongside old) → **Migrate** (green batches per module) → **Contract** (remove old).
-6. **Acceptance criteria** (boolean checklist, not aspirational, preceded by a brief **Testing seams** line naming the public seam(s), what they catch, and what they leave out when tests apply). One observable behavior per criterion. Include at least one error or edge case when it applies, not only the happy path, and ask the user which case would hurt most if it broke.
-7. **Decisions taken and discarded** (with brief justification). If a decision meets all three ADR criteria — hard to reverse, surprising without context, and a real trade-off — and the repo already uses `docs/adr/`, note that it merits a short ADR once saved.
-8. **Identified risks** (only if applicable — if no relevant risks exist, skip it).
+5. **Interface** (only when the feature has screens). A short table: each part, how it behaves, the component or package it uses, and the existing file it is copied from. No colors, sizes, or spacing: those come from the project's design.
+6. **Implementation plan** (groups of checkbox steps: `### Group N — <name>` + `- [ ] N.M ...`; each step leaves the system functional and each group is a reviewable, commitable chunk — `/spec-impl` ticks them off as it implements). For wide cross-cutting refactors where vertical slices cannot stay green, structure groups as **Expand** (add new alongside old) → **Migrate** (green batches per module) → **Contract** (remove old).
+7. **Acceptance criteria** (boolean checklist, not aspirational, preceded by a brief **Testing seams** line naming the public seam(s), what they catch, and what they leave out when tests apply). One observable behavior per criterion. Include at least one error or edge case when it applies, not only the happy path, and ask the user which case would hurt most if it broke.
+8. **Decisions taken and discarded** (with brief justification). If a decision meets all three ADR criteria — hard to reverse, surprising without context, and a real trade-off — and the repo already uses `docs/adr/`, note that it merits a short ADR once saved.
+9. **Identified risks** (only if applicable — if no relevant risks exist, skip it).
 
 **After each section:**
 

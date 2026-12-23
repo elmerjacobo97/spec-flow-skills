@@ -54,7 +54,7 @@ If the spec name has a value, find the file in `specs/` using the same flexible 
 Read the spec file completely before touching anything. Build a mental index of:
 
 - Its **state** (`**Status:**` / `**Estado:**` / equivalent, any language) — you need it before applying any edit and in the final advisory.
-- Its **sections by meaning**, not by exact wording: objective, scope (in / out), data model, implementation plan (groups and checkbox steps), acceptance criteria, decisions, risks, "what is not in".
+- Its **sections by meaning**, not by exact wording: objective, scope (in / out), data model, interface, implementation plan (groups and checkbox steps), acceptance criteria, decisions, risks, "what is not in".
 - Its **progress**: how many plan steps are already checked (`- [x]`) and how many acceptance criteria are checked. Those lines are implementation history — handle with care.
 - A matching `specs/NN-slug.brief.md`, if it exists: read it only for context. **Never edit it** — this skill edits the technical spec only.
 

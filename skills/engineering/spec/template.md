@@ -107,6 +107,31 @@ If the feature introduces no new data, write it explicitly: _"This feature intro
 
 ---
 
+## Section 3b — Interface (only when there are screens)
+
+What the user sees and which pieces build it, so nobody picks a component or a package during implementation.
+
+```markdown
+## Interface
+
+| Part                 | Behavior                               | Component or package | Copied from                 |
+| -------------------- | -------------------------------------- | -------------------- | --------------------------- |
+| <screen or element>  | <what it does, empty and error states> | <name in this stack> | <existing file, or "none">  |
+
+**New dependencies:** <package and version, reason, compatibility> or "No new dependencies".
+```
+
+**Rules:**
+
+- Replace the placeholders with real names from the project's own stack. If a part has no equivalent in the project, say so.
+- Describe behavior, including the empty, loading, and error states that apply.
+- Leave out colors, sizes, and spacing: they come from the project's design.
+- List a new package only when the project really needs one.
+
+Omit the section when the feature has no screen. A new package with no screen goes in the decisions section.
+
+---
+
 ## Section 4 — Implementation plan
 
 Grouped checkbox steps. Groups are the unit of review: `/spec-impl` implements one group, stops, and waits for you to review and commit before the next. Each step must leave the system in a **functional and runnable** state. No "implement half and continue tomorrow".
