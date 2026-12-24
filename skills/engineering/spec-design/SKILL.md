@@ -1,6 +1,6 @@
 ---
 name: spec-design
-description: UX/UI designer for a spec with screens, run before approval. Creates the project's DESIGN.md once if missing (open DESIGN.md format, values taken from the existing theme), sizes the design work by complexity (simple screens copy an existing one; new or complex flows get a self-contained HTML prototype in specs/ui/), and expands the spec's Interface section with states, components, key copy, and accessibility, plus testable state criteria. Never writes app code or touches the state line.
+description: UX/UI designer for a spec with screens, run before approval. Creates the project's DESIGN.md once if missing (open DESIGN.md format; captured from the existing theme, or, in a greenfield project, built from brand inputs and two directions the user picks from), sizes the design work by complexity (simple screens copy an existing one; new or complex flows get a self-contained HTML prototype in specs/ui/), and expands the spec's Interface section with states, components, key copy, and accessibility, plus testable state criteria. Never writes app code or touches the state line.
 disable-model-invocation: true
 argument-hint: <NN-spec-name>
 allowed-tools: Bash(git status:*), Bash(git branch:*), Bash(cat:*), Bash(ls:*), Bash(mkdir -p specs/ui)
@@ -66,19 +66,36 @@ Look for `DESIGN.md` (root, then `docs/`).
 
 **If it exists:** read it. It is the authority for values, component choice, and voice.
 
-**If it is missing:** create it once, from what the project already has — never invent a new look.
+**If it is missing**, first decide which case applies, and say which in one line:
+
+- **Existing look** — the project has real screens or a customized theme. Capture it.
+- **Greenfield** — no app screens yet, and the theme (if any) is still the framework's or component library's untouched default. There is nothing to capture: build a direction with the user.
+
+**Existing look — capture, never invent:**
 
 1. Read the theme sources that exist: global CSS variables, Tailwind config or `@theme` block, the component library's config (e.g. `components.json`), font imports.
 2. Read 2–3 representative screens (a list page, a form, a detail view) to capture real patterns: layout, density, which components are used for which job, button wording.
 3. Read `format.md` (in this skill's directory) and draft `DESIGN.md` in that format. Token names match the names the code already uses, with the current values copied exactly. Prose captures the decisions you observed; leave out sections with nothing real to say (list them under `omitted`).
-4. Show the draft, ask for confirmation, then write it.
-5. If Node is available, run `npx @google/design.md lint DESIGN.md` and report contrast or reference findings. If it cannot run, say so and continue.
+
+**Greenfield — build a direction with the user:**
+
+1. **Ask for brand inputs in one message**, all optional: name and logo; brand colors, or where they show (social profile, photos, printed material); 2–3 references the client likes and why; the audience and three words for the feeling the product should give; the voice (formal or casual, how to address the user). Any image the user shares is a source to read.
+2. **Fill gaps with defaults** you state under "assumed unless you say otherwise". Never block on a missing input.
+3. **Propose two contrasting directions**, each with a name, palette (with roles), font pairing (freely licensed web fonts only), shape and density, and a 1-line example of how the main screen would feel. Make them differ in one clear axis (e.g. soft and warm vs. crisp and editorial), not two shades of the same idea.
+4. **Show them side by side** in one self-contained file, `specs/ui/design-directions.html` (same build rules as the Phase 6 prototype): for each direction, the palette, type scale, a primary button, a card, and a short hero. Give the user the path to open it, then let them pick one, mix them, or ask for another round.
+5. **Draft `DESIGN.md`** from the chosen direction in the `format.md` format. When the project already uses a component library with its own variable names, name the tokens after those variables so `/spec-impl` can apply them one to one. Check that text and primary colors meet WCAG AA contrast before showing it.
+
+**Both cases:**
+
+1. Show the draft, ask for confirmation, then write it.
+2. If Node is available, run `npx @google/design.md lint DESIGN.md` and report contrast or reference findings. If it cannot run, say so and continue.
+3. Never edit the app's theme files yourself: applying the tokens to the code is the first UI step of `/spec-impl`.
 
 `DESIGN.md` holds what the user **sees and experiences**; how code is written belongs in `CODING_STANDARDS.md`. Never put the same rule in both.
 
 ### Phase 4 — Size the work
 
-For each screen in scope, find the **closest existing screen** in the project (same kind: list, form, detail, wizard, dashboard). Then classify the spec and say why in one line:
+For each screen in scope, find the **closest existing screen** in the project (same kind: list, form, detail, wizard, dashboard). In a greenfield project there is none, so every screen is **new**. Then classify the spec and say why in one line:
 
 - **Simple** — every screen has a close existing equivalent. Design = copy that screen's structure, plus states and copy. **No prototype.**
 - **New or complex** — a pattern the app does not have yet, a multi-step flow, dense data, or a screen whose layout is a real decision. Design = decisions + **HTML prototype**.
@@ -160,9 +177,9 @@ Render as clean Markdown (never inside a code fence), translated:
 
 ## Hard rules
 
-- **Never write application code.** The only files this skill writes are `specs/NN-slug.md`, `specs/ui/NN-slug.html`, and `DESIGN.md`.
+- **Never write application code.** The only files this skill writes are `specs/NN-slug.md`, `specs/ui/NN-slug.html`, `specs/ui/design-directions.html` (greenfield only), and `DESIGN.md`.
 - **Never touch `**Estado:**` / `**Status:**`.** Approval stays with the human.
-- **Never invent a new look.** Values come from `DESIGN.md` or the existing theme; structure comes from the closest existing screen or the user's reference.
+- **Never invent a look on your own.** Values come from `DESIGN.md` or the existing theme; structure comes from the closest existing screen or the user's reference. In a greenfield project, the look is chosen by the user from the proposed directions, never decided silently.
 - **One source of truth.** Values and visual rules live in `DESIGN.md`; behavior and criteria live in the spec; the prototype is a reference, never the contract.
 - **A prototype only when it earns its place.** Simple specs get none.
 - **Never install dependencies** in the project. The prototype loads what it needs on its own.
@@ -179,6 +196,13 @@ Render as clean Markdown (never inside a code fence), translated:
   Phase 6  →  specs/ui/21-invoices.html with every state; two feedback rounds
   Phase 7  →  Diff preview → Interface expanded, 3 state criteria added
   Phase 8  →  Summary; next: approve, then /spec-impl
+
+/spec-design 01-landing    (Borrador, greenfield: no screens, default theme)
+
+  Phase 3  →  Greenfield: asks brand inputs; 2 directions in specs/ui/design-directions.html;
+              user picks one → DESIGN.md drafted, contrast checked, confirmed, linted
+  Phase 4  →  New: no existing screens
+  Phase 6  →  specs/ui/01-landing.html in the chosen direction
 
 /spec-design 22-venue-tags (Borrador, CRUD like venue-types)
 
