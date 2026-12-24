@@ -25,10 +25,12 @@ npx skills@latest add elmerjacobo97/spec-flow-skills
 | `/spec-explore` | Thinks through a fuzzy idea against the real code — options with tradeoffs (Design It Twice for interfaces), no artifacts | `[topic]` |
 | `/product-spec` | Defines the business case before the technical spec: evidence, metric, 20% version, kill criterion | `[short topic]` |
 | `/spec` | Designs the feature document via frontier questions with concrete examples, testing seams, and section-by-section confirmation | `[short topic]` |
+| `/spec-design` | Designs the screens of a spec before approval: `DESIGN.md` once, states, copy, accessibility, and an HTML prototype only for new or complex flows | `<NN-slug>` |
 | `/spec-edit` | Edits an existing spec in place: impact analysis, one preview confirmation, minimal diff | `<NN-slug> [change]` |
 | `/spec-impl` | Validates the spec is approved and implements it group by group using vertical-slice TDD at pre-agreed seams | `<NN-slug> [--one-shot]` |
 | `/spec-close` | Closes an implemented spec: state gate to `Implementado` and thin memory sync. Never commits, merges, pushes, or opens PRs; git stays with you | `<NN-slug>` |
 | `/spec-status` | Read-only board of all specs: state, progress, dependencies, next action | — |
+| `/spec-qa` | Black-box acceptance tests from the spec's criteria with the project's own runner; reports passed / failed / not verified, never fixes code | `<NN-slug>` |
 | `/spec-verify` | Two-axis read-only audit: Spec (completeness, adversarial correctness, scope creep) vs. Standards & Smells; reports, never fixes | `<NN-slug>` |
 | `/spec-retro` | Post-spec environment retrospective: turns mechanical friction into deterministic checks, routes judgement calls to `CODING_STANDARDS.md`, prunes bloat | `[focus or NN-slug]` |
 
@@ -429,9 +431,29 @@ Read-only board of everything in `specs/`:
 3. **Board** — one table sorted by number, with flags: `Implementado` with unchecked criteria, a dependency that is not `Implementado`, a header with a broken state.
 4. **Next actions** — one suggested action per pending spec. It never executes them.
 
+#### `/spec-design <NN-name>`
+
+Optional designer for specs with screens, run after `/spec` and before approval. Interactive (no fork), because UX decisions need your judgement:
+
+1. **Gate** — `Borrador` or `En revisión` (an `Aprobado` spec needs re-approval afterwards; implemented specs get a new `/spec` instead).
+2. **Design system** — reads `DESIGN.md`; if missing, creates it once from the existing theme and 2–3 real screens, in the open [DESIGN.md format](https://github.com/google-labs-code/design.md) (condensed in `skills/engineering/spec-design/format.md`), and lints it with `npx @google/design.md lint` when Node is available.
+3. **Sizes the work** — *simple* screens copy the closest existing screen (no prototype); *new or complex* flows get a self-contained HTML prototype at `specs/ui/NN-slug.html` with every state visible. You can hand it your own reference image at any point.
+4. **Decides** user goal, structure, states, components, key copy, and accessibility (project/agent standards override a short design-level baseline).
+5. **Updates the spec** via one diff preview: Interface gains states, components, and copy plus a prototype link; testable states become acceptance criteria. Never writes app code or touches `Estado`.
+
+#### `/spec-qa <NN-name>`
+
+Optional black-box acceptance testing between `/spec-impl` and `/spec-verify`. `/spec-impl`'s own tests share the implementer's blind spots; this skill acts as a suspicious user. It runs in a forked subagent (`context: fork`) and:
+
+1. **Gates** — only `Aprobado` with plan progress, or `Implementado`.
+2. **Detects tooling per package** (monorepo-aware) and picks, per criterion, the highest level that can observe it: E2E → Component (Testing Library + DOM) → HTTP/feature → Unit. Never installs anything.
+3. **Writes new test files only**, outside-in, with expected values taken from the spec (never from the implementation), named after each criterion (`spec 04 · C3 · …`), against the test environment only.
+4. **Runs and classifies** — fixes its own broken tests (max 2 tries), keeps real app failures failing.
+5. **Reports** per criterion (passed / failed / not verified) with `file:line`, failing output, the re-run command, and the next step: fix in the main session and re-run, or move on to `/spec-verify`.
+
 #### `/spec-verify <NN-name>`
 
-Independent two-axis audit of an implementation against its spec — re-runnable at any time, including months later to catch drift:
+Independent two-axis audit of an implementation against its spec — re-runnable at any time, including months later to catch drift. In Claude Code it runs in a forked subagent (`context: fork`) that never sees the conversation that wrote the code, and returns the full report to the main session, where you apply the fixes:
 
 1. **Index** — plan steps, criteria, testing seams, decisions, data model, and `GLOSSARY.md` (if present).
 2. **Axis 1 — Spec audit** — verifies every claim in code (`file:line`), runs tests/build/lint, checks for **scope creep** in the diff, and runs an adversarial pass with hostile inputs.
