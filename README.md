@@ -436,7 +436,7 @@ Read-only board of everything in `specs/`:
 Optional designer for specs with screens, run after `/spec` and before approval. Interactive (no fork), because UX decisions need your judgement:
 
 1. **Gate** — `Borrador` or `En revisión` (an `Aprobado` spec needs re-approval afterwards; implemented specs get a new `/spec` instead).
-2. **Design system** — reads `DESIGN.md`; if missing, creates it once from the existing theme and 2–3 real screens, in the open [DESIGN.md format](https://github.com/google-labs-code/design.md) (condensed in `skills/engineering/spec-design/format.md`), and lints it with `npx @google/design.md lint` when Node is available.
+2. **Design system** — reads `DESIGN.md`; if missing, creates it once: captured from the existing theme and 2–3 real screens, or — in a greenfield project — from optional brand inputs and two contrasting directions shown side by side in `specs/ui/design-directions.html` for you to pick. Written in the open [DESIGN.md format](https://github.com/google-labs-code/design.md) (condensed in `skills/engineering/spec-design/format.md`), and lints it with `npx @google/design.md lint` when Node is available.
 3. **Sizes the work** — *simple* screens copy the closest existing screen (no prototype); *new or complex* flows get a self-contained HTML prototype at `specs/ui/NN-slug.html` with every state visible. You can hand it your own reference image at any point.
 4. **Decides** user goal, structure, states, components, key copy, and accessibility (project/agent standards override a short design-level baseline).
 5. **Updates the spec** via one diff preview: Interface gains states, components, and copy plus a prototype link; testable states become acceptance criteria. Never writes app code or touches `Estado`.
