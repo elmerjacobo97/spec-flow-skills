@@ -49,12 +49,17 @@ Interaction is plain chat so it works in any agent: decisions are numbered optio
 
 On save, it also seeds `specs/.spec-config.yml` (default `AutoCreateBranch: true`) **only if the file is missing** — an existing config is never overwritten. This is how the `AutoCreateBranch` flag that `/spec-impl` reads gets created without the user knowing the file exists.
 
-Output file format: `specs/NN-slug.md` with a header block:
+Output file format: `specs/NN-slug.md` with a header blockquote, one field per line (as in `skills/engineering/spec/template.md`):
 
 ```
-> **Estado:** Borrador · **Depende de:** ... · **Ticket:** S4-06 (optional) · **Fecha:** YYYY-MM-DD
+> **Estado:** Borrador
+> **Depende de:** ...
+> **Ticket:** S4-06 (optional)
+> **Fecha:** YYYY-MM-DD
 > **Objetivo:** One sentence.
 ```
+
+Header labels follow the repo's existing specs; for the first spec in a repo they follow the spec's language (English defaults `Status`/`Draft`/… otherwise), so labels and content never mix.
 
 **Estado** after saving is always `Borrador`. State transitions are human-driven — Claude must never change `**Estado:**` automatically. The single exception is `/spec-close`: it runs only when invoked explicitly (the invocation is the approval, no confirmation step), and is the only skill allowed to write `Implementado`.
 
