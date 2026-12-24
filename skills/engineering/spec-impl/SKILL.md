@@ -204,6 +204,7 @@ Then, for each group, from first to last:
    - **Vertical slices (red → green):** for each step, write the failing test for the acceptance criterion it serves before writing the code, then write the minimal code to make it pass. Never write all tests for the group upfront (no horizontal slicing) and keep structural refactoring out of the red-green loop.
    - **Testing seams & anti-patterns:** exercise the public seam(s) defined in the spec's `Testing seams` block (if absent, state your chosen seam in 1 line — what it catches and leaves out — before the first test). Derive expectations from the criterion text (no tautological formulas), test through public interfaces (no internal mocks or side-channel assertions), and mock only true external boundaries. Read `testing.md` (in this skill's directory) for concrete good/bad examples. Write at most one test per criterion, except for critical business rules (money, locked/closed records, access scope), which may have one more per failure mode. Skip tests only when the project has no test suite or the step is pure copy, styling, or layout.
    - **Graduated cadence:** run typecheck + the affected test file(s) per step; run the full test suite once at the end of the group.
+   - **Screens:** when a step builds UI, follow the spec's Interface section (states, components, copied-from files, key copy), take values and visual rules from `DESIGN.md` if it exists, and open the linked prototype (`specs/ui/NN-slug.html` or the user's reference) for layout. The spec wins over the prototype on behavior; the prototype is a visual reference, never code to copy.
 2. After each step completes, edit the spec and change that step's `- [ ]` to `- [x]`. One line, nothing else.
 3. When the group's last step is done, give a compact Markdown mini-summary (never wrap it in a code fence; translate labels to the response language; list touched files as bullet points, never comma-separated):
 
@@ -277,7 +278,7 @@ Render it **directly as clean Markdown in chat** — never wrap the summary in a
 
 ---
 
-- **Next:** optionally run `/clear` then `/spec-verify NN-slug` for a fresh, independent audit without implementation blind spots. When it passes, run `/spec-close NN-slug` to mark the spec Implemented and sync memory, then commit, merge, and open the PR/MR with your own git workflow.
+- **Next:** optionally run `/spec-qa NN-slug` for black-box acceptance tests written from the spec alone, then `/spec-verify NN-slug` for a fresh, independent audit without implementation blind spots. When it passes, run `/spec-close NN-slug` to mark the spec Implemented and sync memory, then commit, merge, and open the PR/MR with your own git workflow.
 
 Build **How to test** from real commands discovered in the repo (`package.json`, `Makefile`, `pyproject.toml`, `Cargo.toml`, `CLAUDE.md`) and from the spec's acceptance criteria (especially any **Pending** items requiring human verification). Never invent commands that do not exist in the project.
 

@@ -28,6 +28,7 @@ List everything in `specs/`:
 - `NN-slug.md` → a spec.
 - `NN-slug.brief.md` → a product brief (from `/product-spec`).
 - `.spec-config.yml` and any other dotfiles → configuration, not specs.
+- `ui/` → prototypes from `/spec-design` (`ui/NN-slug.html`), not specs. Do not list them as entries.
 - Ignore anything that is not `.md`.
 
 Pair briefs with their specs by `NN-slug`. A brief with no spec is a valid, pending state — note it, do not flag it as an error.

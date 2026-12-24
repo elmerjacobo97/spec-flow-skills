@@ -164,6 +164,7 @@ When all sections are confirmed:
    - Path of the created file.
    - Reminder: the spec is in `Draft` state. Change it to `Approved` once you have re-read it.
    - If you just created `specs/.spec-config.yml`, mention it exists and that `AutoCreateBranch` defaults to `true` (set it to `false` to control branch creation yourself).
+   - If the spec has an Interface section (screens): optionally run `/spec-design NN-slug` before approving, to settle states, copy, accessibility, and a prototype when the screen is new or complex.
    - Next step: once reviewed and approved, run `/clear` (the saved spec file is the source of truth; a fresh window produces cleaner code) and then `/spec-impl NN-slug` to implement it.
    - To change the spec later, use `/spec-edit NN-slug` — it edits in place, keeps the state human-owned, and warns when re-approval is needed.
    - Optional before implementing: split the spec into tracker tickets (e.g. Forge, skill `forge-tickets`), one per implementation-plan group, with `Spec: specs/NN-slug.md` in each description. Then either work each ticket — `/spec-impl` reuses the ticket's work branch — or run `/spec-impl NN-slug` directly.
