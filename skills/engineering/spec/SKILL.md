@@ -148,7 +148,7 @@ When all sections are confirmed:
 3. Run a silent self-check before asking: (a) the objective fits in one sentence; (b) each plan group serves something in scope, and each criterion has a step that makes it possible; (c) no vague criterion; (d) "out of scope" is explicit. Report only failures, one line each, and fix them with the user. If all pass, say nothing.
 4. Ask in plain chat, in the user's language, whether the proposed file name works (e.g. "I'll save it as specs/03-slug.md, okay?"). Do not write the file before this confirmation.
 5. Create the file at `specs/NN-slug.md` with all approved sections.
-6. Mark the state as `Draft` by default. **Do not mark it as `Approved` automatically** — the user does that once they have re-read it.
+6. Mark the state as `Draft` by default, using the label set chosen per the header rules in `template.md` (existing specs first, otherwise the spec's language — e.g. `**Estado:** Borrador`). **Do not mark it as `Approved` automatically** — the user does that once they have re-read it.
 7. **Seed the config file if it does not exist.** Check for `specs/.spec-config.yml`. If it is **missing**, create it with the default content below. If it **already exists, leave it untouched** — never overwrite the user's settings.
 
    ```yaml

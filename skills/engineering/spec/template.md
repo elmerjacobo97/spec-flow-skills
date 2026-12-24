@@ -20,7 +20,10 @@ Every spec starts with metadata in a blockquote (no tables, no blocks, simple as
 
 **Valid states:** `Draft`, `In review`, `Approved`, `Implemented`, `Obsolete`.
 
-> The labels above are the English defaults. The skills also accept equivalents in any language (e.g. Spanish `Borrador` / `En revisión` / `Aprobado` / `Implementado` / `Obsoleto`). Pick one set per repo and stay consistent.
+> The labels above are the English defaults. The skills also accept equivalents in any language. Choose the set this way:
+>
+> 1. **`specs/` already has specs** → copy their labels and state names exactly, whatever language they use.
+> 2. **First spec in the repo** → use the language the spec is written in, so labels and content never mix. Spanish: `**Estado:**` · `**Depende de:**` · `**Ticket:**` · `**Fecha:**` · `**Objetivo:**`, with states `Borrador` / `En revisión` / `Aprobado` / `Implementado` / `Obsoleto`.
 
 **Ticket (optional):** the id of the tracker or sprint task this spec belongs to. Omit the line when there is none. `/spec-impl` and `/spec-close` use it to name the branch and the commit scope when the project defines such a convention. Equivalent labels (`Tarea`, `Task`) are matched by meaning, like the state labels.
 
