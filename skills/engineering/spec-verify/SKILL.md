@@ -3,6 +3,7 @@ name: spec-verify
 description: Read-only two-axis audit of an implementation against its spec — Axis 1 (Spec completeness, correctness, adversarial edge cases, scope creep, coherence) and Axis 2 (Repo standards + Fowler smell baseline), reported separately without re-ranking, plus a mismatch-direction verdict. Never edits code, checkboxes, or the state line.
 disable-model-invocation: true
 argument-hint: <NN-spec-name>
+context: fork
 allowed-tools: Bash(git status:*), Bash(git branch:*), Bash(git diff:*), Bash(git log:*), Bash(git merge-base:*), Bash(cat:*), Bash(ls:*)
 ---
 
@@ -13,6 +14,8 @@ allowed-tools: Bash(git status:*), Bash(git branch:*), Bash(git diff:*), Bash(gi
 `/spec-impl` verifies the acceptance criteria at the end of its own run. This skill is different: it is a **second, independent look**, and it can be re-run at any time — before merging, after a refactor, or months later to catch drift.
 
 It is an audit. It reads, searches, and runs checks; it never fixes anything.
+
+**Runs isolated.** Where the agent supports it, this skill runs in a forked subagent that does not see the conversation that produced the code — that is what makes the look independent. A forked run cannot wait for the user's reply, so every point below that would ask a question instead reports and ends.
 
 ## Session context
 
@@ -33,9 +36,9 @@ Specs available in this folder:
 
 The received argument is: `$ARGUMENTS`
 
-If it is empty, list the specs available above and ask which one to audit. Stop and wait.
+If it is empty, list the specs available above, tell the user to re-run with one of them (`/spec-verify <NN-slug>`), and end.
 
-If it has a value, find the file using the same flexible matching the other skills use: full name (`03-levels-and-highscores`), only the number (`03`), or only the slug (`levels-and-highscores`). If you do not find it, show the available specs and ask for the correct name.
+If it has a value, find the file using the same flexible matching the other skills use: full name (`03-levels-and-highscores`), only the number (`03`), or only the slug (`levels-and-highscores`). If you do not find it, show the available specs, tell the user to re-run with the correct name, and end.
 
 ### Phase 2 — Read and index
 
@@ -87,7 +90,9 @@ Review only the code touched by this spec (its diff or the files it owns) agains
 
 ### Phase 4 — Report (two separate axes, never merged)
 
-Present Axis 1 and Axis 2 **separately without merging or re-ranking across axes**, rendered **directly as clean Markdown in chat** (never wrapped in a code fence; translate headings and labels to the response language; keep paths, symbols, and `file:line` in backticks). Every finding carries a severity, a concrete fix, and `file:line` (plus spec line for Axis 1):
+Present Axis 1 and Axis 2 **separately without merging or re-ranking across axes**, rendered **directly as clean Markdown in chat** (never wrapped in a code fence; translate headings and labels to the response language; keep paths, symbols, and `file:line` in backticks). Every finding carries a severity, a concrete fix, and `file:line` (plus spec line for Axis 1).
+
+When running as a forked subagent, the report is your final message and the main session fixes from it: return it **complete and verbatim** — every finding with its `file:line` and fix, never a summary.
 
 ### 🔍 spec-verify — `specs/NN-slug.md` (state: `<STATE>`)
 
@@ -146,7 +151,7 @@ Never decide this silently in ambiguous cases — present what you found and let
 ## Hard rules
 
 - **Read-only.** Never edit code, never edit the spec, never mark checkboxes, never touch the `**Estado:**` / `**Status:**` line.
-- **Never fix while verifying.** If the user asks you to fix something found here, point them to `/spec-impl` (code) or `/spec-edit` (spec) as separate steps.
+- **Never fix while verifying.** Fixes happen after this audit ends, outside it: code fixes in the main session (or `/spec-impl`), spec fixes with `/spec-edit`. Then re-run `/spec-verify` for a fresh look.
 - **Checkboxes are claims, not evidence.** A checked box with no code behind it is a finding.
 - **Evidence or it did not happen.** Every finding carries a `file:line` or the exact command and result.
 - **No tests defined?** Say it plainly — do not pretend the absence of tests is a pass.
