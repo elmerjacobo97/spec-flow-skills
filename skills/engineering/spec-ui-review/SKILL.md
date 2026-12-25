@@ -120,7 +120,17 @@ Severities: **Blocks use** (a person cannot finish the task or loses work), **Co
 ---
 
 - **Verdict:** ready / fix first (<count> blocking or confusing findings)
-- **Next:** fix the findings in the main session (or tell `/spec-impl` during its pause), then re-run `/spec-ui-review NN-slug`. If a finding means the spec itself was wrong, use `/spec-edit`. A reusable rule that came up (e.g. how every viewer is operated) belongs in `DESIGN.md`. When the review is clean, run `/spec-verify NN-slug`.
+
+**Decisions** — only when a finding contradicts the spec or `DESIGN.md` (the code does what was written, but what was written is the problem). Never leave it as "decide if…": for each one, give numbered options with the recommendation first and marked `(Recommended)`, each with its consequence. The steps below assume the recommendation; the user can answer with another option in the main session.
+
+**Next steps** — numbered, in order, one action each, every one ready to copy:
+
+1. **Spec** (only if a decision or finding changes what the spec says): the exact `/spec-edit NN-slug "<change>"` command, with the change written out. Add "re-approve the spec afterwards" if it was `Aprobado`.
+2. **Fix**: one block to paste into the main session (or into `/spec-impl` during its pause) that lists every fix to make, one per line, with the file when known and the `DESIGN.md` rule to update when a decision changes one.
+3. **Check again**: the exact `/spec-ui-review NN-slug` command (with the URL and `--headed` if they were used).
+4. **Then**: `/spec-verify NN-slug` once the review is clean.
+
+When the verdict is **ready**, skip the decisions and go straight to step 4.
 
 Before ending, close the browser session this skill opened.
 
