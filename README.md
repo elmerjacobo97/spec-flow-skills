@@ -32,6 +32,7 @@ npx skills@latest add elmerjacobo97/spec-flow-skills
 | `/spec-close` | Closes an implemented spec: state gate to `Implementado` and thin memory sync. Never commits, merges, pushes, or opens PRs; git stays with you | `<NN-slug>` |
 | `/spec-status` | Read-only board of all specs: state, progress, dependencies, next action | — |
 | `/spec-qa` | Black-box acceptance tests from the spec's criteria with the project's own runner; reports passed / failed / not verified, never fixes code | `<NN-slug>` |
+| `/spec-ui-review` | Opens the running app in a real browser and reviews every screen and state of a spec on mobile and desktop against the spec, `DESIGN.md`, and a usability baseline; reports with screenshots, never fixes | `<NN-slug> [url] [--headed]` |
 | `/spec-verify` | Two-axis read-only audit: Spec (completeness, adversarial correctness, scope creep) vs. Standards & Smells; reports, never fixes | `<NN-slug>` |
 | `/spec-retro` | Post-spec environment retrospective: turns mechanical friction into deterministic checks, routes judgement calls to `CODING_STANDARDS.md`, prunes bloat | `[focus or NN-slug]` |
 
@@ -355,6 +356,16 @@ Optionally, add a `specs/README.md` documenting the convention (see the example 
 
 ### What each skill does
 
+#### `/spec-init [project description]`
+
+Once per project, before the first spec — and again later to fix gaps and drift. Every skill reads the project-memory file first; when it says nothing about the stack, structure, or testing, each spec guesses. This skill:
+
+1. **Detects the mode** — new (no code), existing (code without written rules), or update (foundation exists).
+2. **Reads what the code answers** (manifests, configs, folder tree, existing docs) and never asks it.
+3. **Sizes the project** small / medium / large, which decides which files exist.
+4. **Asks only the gaps**, block by block: product → architecture → testing policy → code rules.
+5. **Writes each fact in one place**: a thin memory file, `docs/CODING_STANDARDS.md`, and — for medium and large projects — `docs/product/`, `docs/architecture/` (+ ADRs), `docs/reference/`, `docs/guides/`, indexed by `docs/README.md`. No empty templates; never app code or `DESIGN.md`.
+
 #### `/spec-explore [topic]`
 
 A no-stakes thinking partner for ideas that are not ready for a spec yet:
@@ -442,7 +453,7 @@ Optional designer for specs with screens, run after `/spec` and before approval.
 1. **Gate** — `Borrador` or `En revisión` (an `Aprobado` spec needs re-approval afterwards; implemented specs get a new `/spec` instead).
 2. **Design system** — reads `DESIGN.md`; if missing, creates it once: captured from the existing theme and 2–3 real screens, or — in a greenfield project — from optional brand inputs and two contrasting directions shown side by side in `specs/ui/design-directions.html` for you to pick. Written in the open [DESIGN.md format](https://github.com/google-labs-code/design.md) (condensed in `skills/engineering/spec-design/format.md`), and lints it with `npx @google/design.md lint` when Node is available.
 3. **Sizes the work** — *simple* screens copy the closest existing screen (no prototype); *new or complex* flows get a self-contained HTML prototype at `specs/ui/NN-slug.html` with every state visible. You can hand it your own reference image at any point.
-4. **Decides** user goal, structure, states, components, key copy, and accessibility (project/agent standards override a short design-level baseline).
+4. **Decides** user goal, structure, states, components, interaction (distinct controls, placement, orientation, keyboard and touch, edge states), key copy, and accessibility (project/agent standards override a short design-level baseline).
 5. **Updates the spec** via one diff preview: Interface gains states, components, and copy plus a prototype link; testable states become acceptance criteria. Never writes app code or touches `Estado`.
 
 #### `/spec-qa <NN-name>`
@@ -454,6 +465,16 @@ Optional black-box acceptance testing between `/spec-impl` and `/spec-verify`. `
 3. **Writes new test files only**, outside-in, with expected values taken from the spec (never from the implementation), named after each criterion (`spec 04 · C3 · …`), against the test environment only.
 4. **Runs and classifies** — fixes its own broken tests (max 2 tries), keeps real app failures failing.
 5. **Reports** per criterion (passed / failed / not verified) with `file:line`, failing output, the re-run command, and the next step: fix in the main session and re-run, or move on to `/spec-verify`.
+
+#### `/spec-ui-review <NN-name> [url] [--headed]`
+
+Optional visual and interaction review for specs with screens, between `/spec-impl` (and `/spec-qa`) and `/spec-verify`. `/spec-verify` reads code and `/spec-qa` runs tests; neither looks at the screen. It runs in a forked subagent (`context: fork`), which also keeps screenshots out of the main session, and:
+
+1. **Gates** — `Aprobado` with plan progress, or `Implementado`, and only when the spec has screens.
+2. **Opens the app** — the given URL, a running dev server, or the project's own dev command (stopped at the end). Browser: Playwright CLI (`--headed` to watch it), a Chrome DevTools MCP server, or the agent's browser extension; with none, it gives a manual checklist and ends. Never installs anything.
+3. **Walks every screen and state** from the spec's Interface on mobile (390×844) and desktop (1440×900): mouse or touch, keyboard (Tab, Esc, arrows, focus return), and edge states — never changing real data.
+4. **Compares** against the spec, `DESIGN.md`, the visual reference (the prototype, or the screen a simple spec copied; both optional), and a usability baseline (`skills/engineering/spec-ui-review/heuristics.md`).
+5. **Reports** findings by severity (blocks use / confusing / polish), each with a screenshot path and the source of the expectation, plus matches and states not reached. Never fixes anything; fix in the main session and re-run.
 
 #### `/spec-verify <NN-name>`
 
