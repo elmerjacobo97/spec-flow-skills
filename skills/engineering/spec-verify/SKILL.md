@@ -131,7 +131,17 @@ Close with a compact Markdown summary reporting counts and worst finding **per a
 - **Axis 2 (Standards):** Critical: 0 · Warnings: 0 · Suggestions: 1 *(worst: Feature Envy in `scores.js:28`)*
 - **Verdict:** safe to merge with warnings
 - **Mismatch:** `none` | `spec is stale` (fix with `/spec-edit`) | `code drifted` (fix the code)
-- **Next:** <concrete step — e.g. fix the findings, then `/spec-close NN-slug`>
+
+**Decisions** — only when the mismatch is `spec is stale` or a finding could be fixed on either side (spec or code). Never leave it as "decide if…": for each one, give numbered options with the recommendation first and marked `(Recommended)`, each with its consequence. The steps below assume the recommendation; the user can answer with another option in the main session.
+
+**Next steps** — numbered, in order, one action each, every one ready to copy:
+
+1. **Spec** (only if the spec must change): the exact `/spec-edit NN-slug "<change>"` command, with the change written out. Add "re-approve the spec afterwards" if it was `Aprobado`.
+2. **Fix**: one block to paste into the main session that lists every CRITICAL and WARNING fix, one per line, with its `file:line`. Suggestions go on a separate line marked optional.
+3. **Check again**: `/spec-verify NN-slug`.
+4. **Then**: `/spec-close NN-slug` once the audit has no CRITICAL or WARNING left.
+
+When the audit is clean, skip the decisions and go straight to step 4.
 
 If no `docs/CODING_STANDARDS.md` (or root `CODING_STANDARDS.md`) exists in the repo, add a single optional 1-line note at the end mentioning that `/spec-retro` can generate a short project-tailored `docs/CODING_STANDARDS.md` from this codebase's real conventions if desired.
 
