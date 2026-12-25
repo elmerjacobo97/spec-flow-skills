@@ -47,7 +47,7 @@ Read the spec's state line, matching by meaning (any language):
 
 ### Phase 3 — Sync project memory
 
-1. Find the project-memory file (first hit: `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `README.md`).
+1. Find the project-memory file (first hit: `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `README.md`). If that file only imports another one (a line like `@AGENTS.md`), the imported file is the real memory: read and edit that one, never the pointer.
 2. Extract only facts **this** spec introduced: new dependencies, new modules/directories, new commands/scripts, changed conventions. Keep the file thin — never rewrite, never turn it into a changelog, never add prose rules that belong in a linter or `docs/CODING_STANDARDS.md`. If `GLOSSARY.md` already exists and this spec settled a canonical domain term, include a 1-line glossary edit.
 3. Compute minimal `old → new` lines to apply in Phase 4, or explicitly report no update needed.
 

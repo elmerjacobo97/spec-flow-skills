@@ -38,7 +38,7 @@ Specs available:
 
 Ground every finding in what actually happened in this session or exists in the repo — never invent generic advice.
 
-1. Read the project-memory file (first hit: `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `README.md`) and `docs/CODING_STANDARDS.md` (or root `CODING_STANDARDS.md`) if present.
+1. Read the project-memory file (first hit: `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `README.md`; if that file only imports another one (a line like `@AGENTS.md`), the imported file is the real memory: read and edit that one, never the pointer) and `docs/CODING_STANDARDS.md` (or root `CODING_STANDARDS.md`) if present.
 2. Inspect existing automated checks (`package.json` scripts, `Makefile`, CI workflows, pre-commit config) to see what is already enforced and what is broken or unwired.
 3. If `$ARGUMENTS` names a spec (`NN-slug`, `NN`, or slug), read `specs/NN-slug.md` to check for deviations or recurring friction points.
 4. Review the current session's friction: detours, wrong guesses, test failures, repeated corrections, or verbose instructions that made no difference.
