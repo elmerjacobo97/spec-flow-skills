@@ -136,7 +136,17 @@ The report is your final message, and the main session fixes from it: return it 
 #### Summary
 
 - **Passed:** N · **Failed:** N · **Not verified:** N (of M criteria)
-- **Next:** if anything failed → fix it in the main session, then re-run `/spec-qa NN-slug`. When it passes → `/spec-verify NN-slug`. The new test files are uncommitted; commit them with your own git workflow.
+
+**Decisions** — only when a failure's likely direction is ambiguous (the spec may be the one that is wrong). Never leave it as "decide if…": give numbered options with the recommendation first and marked `(Recommended)`, each with its consequence. The steps below assume the recommendation; the user can answer with another option in the main session.
+
+**Next steps** — numbered, in order, one action each, every one ready to copy:
+
+1. **Spec** (only if the spec must change): the exact `/spec-edit NN-slug "<change>"` command, with the change written out. Add "re-approve the spec afterwards" if it was `Aprobado`.
+2. **Fix**: one block to paste into the main session that lists every failing criterion to fix, one per line, with the expected behavior from the spec and the file when known. Never ask to change the new tests to make them pass.
+3. **Check again**: the exact re-run command for the new tests, then `/spec-qa NN-slug` if the criteria changed.
+4. **Then**: `/spec-verify NN-slug`, and commit the new test files with your own git workflow.
+
+When everything passes, skip the decisions and go straight to step 4.
 
 If any criterion is `Not verified` and none failed, do not say "all criteria pass". Say: "No failures in the criteria tested; not verified: <list>."
 
