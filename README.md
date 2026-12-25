@@ -474,7 +474,7 @@ Optional visual and interaction review for specs with screens, between `/spec-im
 2. **Opens the app** — only if it is already running (the given URL, a documented local URL, or the framework's port). It never starts a server or takes a port: if nothing answers, it tells you the dev command to run and ends. Browser: Playwright CLI (`--headed` to watch it), a Chrome DevTools MCP server, or the agent's browser extension; with none, it gives a manual checklist and ends. Never installs anything.
 3. **Walks every screen and state** from the spec's Interface on mobile (390×844) and desktop (1440×900): mouse or touch, keyboard (Tab, Esc, arrows, focus return), and edge states — never changing real data.
 4. **Compares** against the spec, `DESIGN.md`, the visual reference (the prototype, or the screen a simple spec copied; both optional), and a usability baseline (`skills/engineering/spec-ui-review/heuristics.md`).
-5. **Reports** findings by severity (blocks use / confusing / polish), each with a screenshot path and the source of the expectation, plus matches and states not reached. Never fixes anything; fix in the main session and re-run.
+5. **Reports** findings by severity (blocks use / confusing / polish), each with a screenshot path and the source of the expectation, plus matches and states not reached. Ends with direct next steps: a recommended option for any decision, the exact `/spec-edit` command when the spec changes, one paste-ready fix block for the main session, and the re-run command. Never fixes anything itself.
 
 #### `/spec-verify <NN-name>`
 
