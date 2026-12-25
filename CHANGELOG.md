@@ -5,6 +5,38 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0](https://github.com/elmerjacobo97/spec-flow-skills/compare/v0.3.0...v0.4.0) (2026-12-25)
+
+
+### Features
+
+* **spec-design:** add a greenfield path for projects without a look ([44ed157](https://github.com/elmerjacobo97/spec-flow-skills/commit/44ed157bc10932c97fa77aa79ff92c7cbf97904e))
+* **spec-design:** add designer skill for specs with screens ([90a9333](https://github.com/elmerjacobo97/spec-flow-skills/commit/90a93334598af2866cba4355de942986e11b05ed))
+* **spec-design:** decide how every interactive part is operated ([ac3a35d](https://github.com/elmerjacobo97/spec-flow-skills/commit/ac3a35d96f3742f7f96642d4df63e0ea4d6db084))
+* **spec-design:** show unknown facts as placeholders in prototypes ([ec13dd7](https://github.com/elmerjacobo97/spec-flow-skills/commit/ec13dd7cd6f653ad46aee1e8b4524ceb4e577bea))
+* **spec-impl:** suggest spec-ui-review for specs with screens ([a4db9db](https://github.com/elmerjacobo97/spec-flow-skills/commit/a4db9db168c33903a127b7104a96d2a91591fbf1))
+* **spec-init:** add project foundation skill ([bbfd362](https://github.com/elmerjacobo97/spec-flow-skills/commit/bbfd3624b2c6767fc301990dc4a01231d74b000b))
+* **spec-init:** keep AGENTS.md as the single memory file ([1f6d408](https://github.com/elmerjacobo97/spec-flow-skills/commit/1f6d408ef2dd63a7782e49accddb3b6b649ecbe0))
+* **spec-qa:** add black-box acceptance testing skill ([5a4671f](https://github.com/elmerjacobo97/spec-flow-skills/commit/5a4671f282e4e37229f2e51dfc0aa2f7c9ab30e1))
+* **spec-qa:** end the report with a recommendation and ready-to-copy steps ([087b078](https://github.com/elmerjacobo97/spec-flow-skills/commit/087b0786789fea458a64f039fce479b5041bebcd))
+* **spec-ui-review:** add visual and interaction review in a real browser ([417e101](https://github.com/elmerjacobo97/spec-flow-skills/commit/417e1016e7e5bf2b73961d997ff487bc01e726a0))
+* **spec-ui-review:** end the report with a recommendation and ready-to-copy steps ([ee12f05](https://github.com/elmerjacobo97/spec-flow-skills/commit/ee12f05370476fb002482cd03c08cb38ea789246))
+* **spec-verify:** add security baseline to Axis 2 standards ([9effc7d](https://github.com/elmerjacobo97/spec-flow-skills/commit/9effc7dfcf28e0444200148e2b3b9e97339e1932))
+* **spec-verify:** end the audit with a recommendation and ready-to-copy steps ([5645883](https://github.com/elmerjacobo97/spec-flow-skills/commit/56458839252a1213e26a2f8f3fad6082816e3486))
+* **spec-verify:** run the audit in a forked subagent ([3736566](https://github.com/elmerjacobo97/spec-flow-skills/commit/3736566110eeb913634eaf759dd4d7edf4b06f93))
+* **spec:** add Interface section and dependency checks ([8288621](https://github.com/elmerjacobo97/spec-flow-skills/commit/82886219984788956a2a06aab12095a5a5339144))
+* **spec:** suggest /spec-init when project rules are missing ([fdcd9f7](https://github.com/elmerjacobo97/spec-flow-skills/commit/fdcd9f7532b3d37c53a2b071090ff578aaf816b5))
+* wire spec-design and spec-qa into the spec chain ([451c703](https://github.com/elmerjacobo97/spec-flow-skills/commit/451c7032f4d37e5c1d9cef9022d034fc5dc668d5))
+
+
+### Bug Fixes
+
+* edit the imported memory file when the first hit is a pointer ([5f4fe96](https://github.com/elmerjacobo97/spec-flow-skills/commit/5f4fe96d870f8732e6b135cd19d3035f72b7aec7))
+* say when to run spec-impl instead of pasting a fix block ([9cb1437](https://github.com/elmerjacobo97/spec-flow-skills/commit/9cb1437384ecfcee5ca1ecd8b420c822b105bc5e))
+* **spec-init:** keep coding standards in docs/ and add a file naming rule ([cb40c9b](https://github.com/elmerjacobo97/spec-flow-skills/commit/cb40c9b807e343534daa2720b19a2c684359c285))
+* **spec-ui-review:** never start dev servers or take ports ([c03911e](https://github.com/elmerjacobo97/spec-flow-skills/commit/c03911e6adffb5511feef0fe672626557bfd836e))
+* **spec:** use the spec's language for header labels in a new repo ([0c67e58](https://github.com/elmerjacobo97/spec-flow-skills/commit/0c67e58af3ff8064edf9c77b8dde8d6e55c065c1))
+
 ## [0.3.0](https://github.com/elmerjacobo97/spec-flow-skills/compare/v0.2.0...v0.3.0) (2026-12-11)
 
 
