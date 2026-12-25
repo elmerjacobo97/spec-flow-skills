@@ -126,7 +126,9 @@ Severities: **Blocks use** (a person cannot finish the task or loses work), **Co
 **Next steps** — numbered, in order, one action each, every one ready to copy:
 
 1. **Spec** (only if a decision or finding changes what the spec says): the exact `/spec-edit NN-slug "<change>"` command, with the change written out. Add "re-approve the spec afterwards" if it was `Aprobado`.
-2. **Fix**: one block to paste into the main session (or into `/spec-impl` during its pause) that lists every fix to make, one per line, with the file when known and the `DESIGN.md` rule to update when a decision changes one.
+2. **Fix** — pick one path and say which:
+   - **Step 1 is present** → `/spec-edit` turns the change into new unchecked plan steps, so the fix is the exact `/spec-impl NN-slug` command. No paste block is needed: say so.
+   - **No spec change** → one block to paste that lists every fix to make, one per line, with the file when known and the `DESIGN.md` rule to update when a decision changes one. Name where to paste it in plain words: "this same chat" (or `/spec-impl` during its pause) — never "the main session" alone.
 3. **Check again**: the exact `/spec-ui-review NN-slug` command (with the URL and `--headed` if they were used).
 4. **Then**: `/spec-verify NN-slug` once the review is clean.
 

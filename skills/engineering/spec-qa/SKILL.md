@@ -142,7 +142,9 @@ The report is your final message, and the main session fixes from it: return it 
 **Next steps** — numbered, in order, one action each, every one ready to copy:
 
 1. **Spec** (only if the spec must change): the exact `/spec-edit NN-slug "<change>"` command, with the change written out. Add "re-approve the spec afterwards" if it was `Aprobado`.
-2. **Fix**: one block to paste into the main session that lists every failing criterion to fix, one per line, with the expected behavior from the spec and the file when known. Never ask to change the new tests to make them pass.
+2. **Fix** — pick one path and say which:
+   - **Step 1 is present** → `/spec-edit` turns the change into new unchecked plan steps, so the fix is the exact `/spec-impl NN-slug` command. No paste block is needed: say so.
+   - **No spec change** → one block to paste that lists every failing criterion to fix, one per line, with the expected behavior from the spec and the file when known. Never ask to change the new tests to make them pass. Name where to paste it in plain words: "this same chat" (or `/spec-impl` during its pause) — never "the main session" alone.
 3. **Check again**: the exact re-run command for the new tests, then `/spec-qa NN-slug` if the criteria changed.
 4. **Then**: `/spec-verify NN-slug`, and commit the new test files with your own git workflow.
 

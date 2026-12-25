@@ -137,7 +137,9 @@ Close with a compact Markdown summary reporting counts and worst finding **per a
 **Next steps** — numbered, in order, one action each, every one ready to copy:
 
 1. **Spec** (only if the spec must change): the exact `/spec-edit NN-slug "<change>"` command, with the change written out. Add "re-approve the spec afterwards" if it was `Aprobado`.
-2. **Fix**: one block to paste into the main session that lists every CRITICAL and WARNING fix, one per line, with its `file:line`. Suggestions go on a separate line marked optional.
+2. **Fix** — pick one path and say which:
+   - **Step 1 is present** → `/spec-edit` turns the change into new unchecked plan steps, so the fix is the exact `/spec-impl NN-slug` command. No paste block is needed: say so.
+   - **No spec change** → one block to paste that lists every CRITICAL and WARNING fix, one per line, with its `file:line`. Suggestions go on a separate line marked optional. Name where to paste it in plain words: "this same chat" (or `/spec-impl` during its pause) — never "the main session" alone.
 3. **Check again**: `/spec-verify NN-slug`.
 4. **Then**: `/spec-close NN-slug` once the audit has no CRITICAL or WARNING left.
 
