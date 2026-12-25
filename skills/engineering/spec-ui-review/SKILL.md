@@ -4,7 +4,7 @@ description: Visual and interaction review of the screens an implemented spec bu
 disable-model-invocation: true
 argument-hint: "<NN-spec-name> [url] [--headed]"
 context: fork
-allowed-tools: Bash(git status:*), Bash(git branch:*), Bash(cat:*), Bash(ls:*), Bash(playwright-cli:*), Bash(mkdir -p:*)
+allowed-tools: Bash(git status:*), Bash(git branch:*), Bash(cat:*), Bash(ls:*), Bash(curl -sI:*), Bash(playwright-cli:*), Bash(mkdir -p:*)
 ---
 
 # /spec-ui-review — Visual and interaction review of a spec's screens
@@ -64,7 +64,12 @@ Index the review targets:
 
 ### Phase 3 — Open the app
 
-**URL**, in this order: the argument; a URL the project-memory file or README gives for local development; a dev server already running. If none, start the project's own dev command from its manifest in the background, wait until it responds, and remember to stop it at the end. If it fails to start, report the error and end.
+**URL** — the app must already be running. **Never start a dev server, a build, or a preview yourself**: the user owns the servers and the ports.
+
+1. Take the expected URL, in this order: the argument; a local URL the project-memory file or README gives; the port in the framework's config, or the framework's default port.
+2. Check it answers with one request (`curl -sI <url>`). Do not scan other ports.
+3. **It answers** → continue.
+4. **It does not answer** → stop before opening any browser. Tell the user the app is not running at that URL, give the project's own dev command from its manifest (e.g. `pnpm dev`) so they start it in their terminal, and tell them to re-run `/spec-ui-review NN-slug`, adding the URL if it runs somewhere else. End.
 
 **Browser**, in this order, using the first one available:
 
@@ -117,7 +122,7 @@ Severities: **Blocks use** (a person cannot finish the task or loses work), **Co
 - **Verdict:** ready / fix first (<count> blocking or confusing findings)
 - **Next:** fix the findings in the main session (or tell `/spec-impl` during its pause), then re-run `/spec-ui-review NN-slug`. If a finding means the spec itself was wrong, use `/spec-edit`. A reusable rule that came up (e.g. how every viewer is operated) belongs in `DESIGN.md`. When the review is clean, run `/spec-verify NN-slug`.
 
-Before ending, close the browser session and stop any dev server this skill started.
+Before ending, close the browser session this skill opened.
 
 ---
 
@@ -128,19 +133,24 @@ Before ending, close the browser session and stop any dev server this skill star
 - **Never install anything.** A missing browser tool is reported with the options, never installed.
 - **Evidence for every finding:** a screenshot path and the source of the expectation (spec, `DESIGN.md`, prototype, or a named heuristic). Taste without a source is not a finding.
 - **The prototype is optional.** Its absence is never a finding and never a reason to stop.
-- **Clean up:** close the browser and stop any server you started, even when ending early.
+- **Never start servers or take ports.** The app must be running already; if it is not, ask the user to start it and end.
+- **Clean up:** close the browser session you opened, even when ending early.
 
 ## Summary of expected behavior
 
 ```
-/spec-ui-review 04-gallery --headed   (Implemented; dev server not running; Playwright CLI available)
+/spec-ui-review 04-gallery --headed   (Implemented; dev server running; Playwright CLI available)
 
   Phase 2  →  Gate passes; Interface: grid, viewer (open, first, last, single), 3 criteria
-  Phase 3  →  Starts the dev command; playwright-cli open http://localhost:4321 --headed
+  Phase 3  →  Default port answers; playwright-cli open http://localhost:4321 --headed
   Phase 4  →  Mobile + desktop; opens the viewer, uses arrows, Esc, Tab, swipe
   Phase 5  →  2 findings: close looks like navigation (Blocks use), no position counter (Confusing);
               4 matches; "image fails to load" not reached
-              → stops the server, closes the browser
+              → closes the browser
+
+/spec-ui-review 05-profile           (dev server not running)
+
+  Phase 3  →  http://localhost:3000 does not answer → "Start it with `npm run dev` and re-run"; ends
 
 /spec-ui-review 07-settings          (no browser tool available)
 
