@@ -29,7 +29,7 @@ Companion files (e.g., `template.md`) sit next to `SKILL.md` and are referenced 
 
 ## The spec workflow
 
-This repo encodes a skill chain: `/product-spec` (optional) → `/spec` → `/spec-impl` → `/spec-close`, plus `/spec-edit` to revise an existing spec in place at any point. Six auxiliary skills round it out: `/spec-explore` (optional pre-spec thinking pass, creates nothing), `/spec-status` (read-only board of `specs/`), `/spec-design` (optional designer for specs with screens, before approval), `/spec-qa` (optional black-box acceptance tests after `/spec-impl`), `/spec-verify` (read-only two-axis audit of spec ↔ code, re-runnable), and `/spec-retro` (optional post-spec environment retrospective).
+This repo encodes a skill chain: `/spec-init` (once per project) → `/product-spec` (optional) → `/spec` → `/spec-impl` → `/spec-close`, plus `/spec-edit` to revise an existing spec in place at any point. Six auxiliary skills round it out: `/spec-explore` (optional pre-spec thinking pass, creates nothing), `/spec-status` (read-only board of `specs/`), `/spec-design` (optional designer for specs with screens, before approval), `/spec-qa` (optional black-box acceptance tests after `/spec-impl`), `/spec-verify` (read-only two-axis audit of spec ↔ code, re-runnable), and `/spec-retro` (optional post-spec environment retrospective).
 
 ### `/product-spec`
 
@@ -102,6 +102,10 @@ Accepts `<NN-slug>` (same flexible matching as the other skills; with no argumen
 3. Applies both directly (invoking it is the approval) and reports what changed; leaves git to the user.
 
 It never commits, merges, pushes, or opens PRs — every git write command is absent from its `allowed-tools`.
+
+### `/spec-init`
+
+Runs once per project, before the first spec (and again later in update mode to fix gaps and drift). Modes: **New** (no app code), **Existing** (code without written rules: captures first, asks only gaps), **Update** (foundation exists: audits against the code, minimal edits, never regenerates). Reads what the code answers (manifests, configs, folder tree, existing docs) and never asks it; sizes the project Small / Medium / Large; asks gaps block by block (product → architecture → quality/testing policy → code rules). Places each fact in exactly one file by size: Small keeps product and stack sections in the memory file (no `docs/`); Medium and Large add `docs/product/`, `docs/architecture/` (+ `adr/` for hard-to-reverse decisions), `docs/reference/`, `docs/guides/`, with `docs/README.md` as the index. Code rules and testing policy always go in `CODING_STANDARDS.md`. Memory file: updates the first existing of `CLAUDE.md` → `AGENTS.md` → `GEMINI.md`, else creates `AGENTS.md`; stays thin and tells agents to read `CODING_STANDARDS.md` before writing code. No empty templates; roadmaps and meeting notes stay out of the repo. Never writes app code, configs, `DESIGN.md` (visual identity, UI voice, and motion belong to `/spec-design`), or `specs/`. `/spec` Phase 1 suggests it (without blocking) when the memory file is missing or says nothing about stack, structure, or testing.
 
 ### Auxiliary skills
 

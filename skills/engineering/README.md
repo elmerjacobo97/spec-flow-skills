@@ -2,6 +2,7 @@
 
 | Skill | What it does |
 | --- | --- |
+| [`spec-init`](./spec-init/SKILL.md) | Project foundation, once before the first spec: reads what the code answers, sizes the project, asks only the gaps (product, architecture, testing policy, code rules), and writes a thin memory file plus only the docs with real content. Re-run to fix drift. |
 | [`spec-explore`](./spec-explore/SKILL.md) | No-stakes thinking partner before a spec exists: reads the code, compares 2-3 options with tradeoffs (including Design It Twice for interfaces), creates nothing. |
 | [`spec`](./spec/SKILL.md) | Guides you through a 4-phase spec-driven design session (frontier questions with concrete examples, testing seams, Expand–Contract for wide refactors) and saves to `specs/NN-slug.md`. |
 | [`spec-design`](./spec-design/SKILL.md) | Designer for specs with screens, before approval: creates `DESIGN.md` once (open DESIGN.md format) from the existing theme, or from brand inputs and two directions you pick from in a new project, copies the closest screen for simple work or builds an HTML prototype in `specs/ui/` for new or complex flows, and expands Interface with states, copy, accessibility, and state criteria. |

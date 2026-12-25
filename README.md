@@ -22,6 +22,7 @@ npx skills@latest add elmerjacobo97/spec-flow-skills
 
 | Skill | Description | Argument |
 | --- | --- | --- |
+| `/spec-init` | Sets the project's foundation once, before the first spec: product, architecture, testing policy, and code rules, written into a thin memory file and only the docs that have content | `[project description]` |
 | `/spec-explore` | Thinks through a fuzzy idea against the real code — options with tradeoffs (Design It Twice for interfaces), no artifacts | `[topic]` |
 | `/product-spec` | Defines the business case before the technical spec: evidence, metric, 20% version, kill criterion | `[short topic]` |
 | `/spec` | Designs the feature document via frontier questions with concrete examples, testing seams, and section-by-section confirmation | `[short topic]` |
@@ -303,6 +304,9 @@ Optionally, add a `specs/README.md` documenting the convention (see the example 
 ### Full feature cycle
 
 ```bash
+# Once per project: decide and write down the rules every skill reads
+/spec-init "multi-tenant invoicing SaaS"
+
 # 0. (Optional) Not sure how to approach it yet? Explore first — no files created
 /spec-explore levels-and-highscores
 
