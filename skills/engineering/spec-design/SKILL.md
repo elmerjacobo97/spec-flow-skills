@@ -110,8 +110,14 @@ For each screen, settle:
 2. **Structure** — blocks in order, and the primary action (one per screen).
 3. **States** — every state that applies: empty, loading, error, success, no permission, partial data. Each with what the user sees and can do next.
 4. **Components** — for each part, the existing component in the project or the component library's equivalent, and the existing file it is copied from. A part with no equivalent is flagged, never invented silently.
-5. **Key copy** — titles, primary button labels, empty-state text, error messages, confirmations, in the product's language and voice.
-6. **Accessibility** — see the rules below.
+5. **Interaction** — for every interactive part (dialog, viewer, menu, carousel, multi-step form, table actions), decide how it is operated. This is where implementations most often go wrong, so never leave it implicit:
+   - **Different actions look different.** Exit or destructive controls never share the position and style of navigation. *Ej: in an image viewer, close sits alone in a corner; previous/next sit on the sides.*
+   - **Expected placement.** Put controls where people already look for them, with targets large enough and far enough apart to avoid hitting the wrong one.
+   - **Orientation.** The user always knows where they are and what is left. *Ej: "3 / 8" in a viewer, "Step 2 of 4" in a form.*
+   - **Keyboard and touch.** Every action has a keyboard path (Esc closes, arrows move, focus returns to where it started) and a touch path (swipe where people expect it).
+   - **Edges.** First and last item, a single item, slow or failed loading, very long content.
+6. **Key copy** — titles, primary button labels, empty-state text, error messages, confirmations, in the product's language and voice.
+7. **Accessibility** — see the rules below.
 
 Ask the material decisions with the question protocol; list the minor ones as assumed defaults.
 
@@ -133,6 +139,7 @@ Create `specs/ui/` if needed and write **one self-contained file**: `specs/ui/NN
 - **Stack-aware, no build step.** If the project uses Tailwind, load the Play CDN (`<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>`) and put the project's theme in a `<style type="text/tailwindcss">` block. Otherwise use plain HTML and CSS with the tokens as CSS variables.
 - **Same values as `DESIGN.md`.** Copy the token values; reproduce the look of the project's components with the same classes or styles the real components use.
 - **Every state is visible.** Show each state from Phase 5 as its own labeled section or with a small state switcher, so the human can review them all without clicking through a flow.
+- **Controls in their final place.** Interactive parts show every control where Phase 5 decided, including edge states (e.g. the viewer on its first photo and with a single photo).
 - **Realistic shape, never invented facts.** Copy is in the product's language with real lengths (long values that wrap, lists with several items). Real-world facts — phone numbers, addresses, service areas, prices, opening hours, people's or business names — come from the spec, the project's content files, or the user. When a fact is not there, show an obvious placeholder in brackets instead of a plausible value. *Ex: `[Area 1]`, `[+00 000 000 000]`, `[Price]`.* Never make up a value that looks real: a reviewer would take it as correct.
 - **Header comment** at the top: spec it belongs to, date, and "Visual reference only — the spec is the contract."
 
@@ -142,7 +149,7 @@ Tell the user the path to open it in a browser, collect feedback, and iterate on
 
 Prepare the edits to `specs/NN-slug.md` and show them as a ` ```diff ` preview, then ask one confirmation:
 
-- **Interface table:** each row's *Behavior* gains its states; *Component or package* and *Copied from* are filled with real names. No colors, sizes, or spacing — those live in `DESIGN.md`.
+- **Interface table:** each row's *Behavior* gains its states and interaction rules (placement, keyboard, touch, edges); *Component or package* and *Copied from* are filled with real names. No colors, sizes, or spacing — those live in `DESIGN.md`.
 - Under the table, short blocks only:
   - `**Prototype:** specs/ui/NN-slug.html` (or the user's reference file) — omit for simple specs.
   - `**Key copy:**` the strings that matter, one per line.
@@ -150,7 +157,7 @@ Prepare the edits to `specs/NN-slug.md` and show them as a ` ```diff ` preview, 
 - **Acceptance criteria:** add one boolean criterion per state that can be tested and is not already covered. Ex: "With no invoices, the list shows the empty state with the 'Create invoice' action."
 - Update the header date. Never touch `**Estado:**`.
 
-If the design surfaced a reusable rule (a new pattern other screens will follow), propose it as a separate, minimal edit to `DESIGN.md`.
+If the design surfaced a reusable rule (a new pattern other screens will follow — e.g. how every image viewer or dialog is operated), propose it as a separate, minimal edit to `DESIGN.md`, so the next spec inherits it instead of deciding it again.
 
 Keep the spec readable: the Interface section stays a table plus a few short blocks. Long reasoning belongs in the chat, not in the file.
 
@@ -193,7 +200,7 @@ Render as clean Markdown (never inside a code fence), translated:
   Phase 2  →  Gate passes; indexes Interface, criteria, roles
   Phase 3  →  Builds DESIGN.md from globals.css + 3 screens; confirms; lints
   Phase 4  →  New or complex: side-panel detail does not exist yet
-  Phase 5  →  Goal, structure, 5 states, components, copy, accessibility; asks 2 decisions
+  Phase 5  →  Goal, structure, 5 states, components, interaction, copy, accessibility; asks 2 decisions
   Phase 6  →  specs/ui/21-invoices.html with every state; two feedback rounds
   Phase 7  →  Diff preview → Interface expanded, 3 state criteria added
   Phase 8  →  Summary; next: approve, then /spec-impl
