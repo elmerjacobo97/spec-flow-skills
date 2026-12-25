@@ -19,7 +19,7 @@ It decides and documents. It never writes application code, configs, or scaffold
 ## Session context
 
 Project-memory and rules files at the root:
-!`ls CLAUDE.md AGENTS.md GEMINI.md README.md CODING_STANDARDS.md DESIGN.md GLOSSARY.md 2>/dev/null || echo "None of the usual root files exist"`
+!`ls CLAUDE.md AGENTS.md GEMINI.md README.md CODING_STANDARDS.md docs/CODING_STANDARDS.md DESIGN.md GLOSSARY.md 2>/dev/null || echo "None of the usual root files exist"`
 
 Docs folder:
 !`[ -d docs ] && find docs -maxdepth 3 -type f | head -50 || echo "No docs/ folder"`
@@ -60,7 +60,7 @@ If the argument is empty and the mode is **New**, ask for a one-sentence descrip
 
 ### Phase 2 — Read what the project already answers
 
-Read, when present: the memory files, `README.md`, `docs/`, `CODING_STANDARDS.md`, `DESIGN.md`, `GLOSSARY.md`, the manifests (dependencies and scripts), framework and tool configs (TypeScript, lint, format, test runner, styling, build), CI files, the top two levels of the folder tree, and two or three representative source files.
+Read, when present: the memory files, `README.md`, `docs/`, the coding standards file (`docs/CODING_STANDARDS.md` or root `CODING_STANDARDS.md`), `DESIGN.md`, `GLOSSARY.md`, the manifests (dependencies and scripts), framework and tool configs (TypeScript, lint, format, test runner, styling, build), CI files, the top two levels of the folder tree, and two or three representative source files.
 
 Build a **facts list**: each fact with the file it comes from. *Ex:* "Tests: Pest (`composer.json`, `tests/Pest.php`)." Facts are never asked again.
 
@@ -96,21 +96,22 @@ Create **only files that have real content**. Never write empty templates or pla
 | Hard-to-reverse decisions | — | `docs/architecture/adr/NNNN-slug.md` | Same |
 | Data model, API contracts | — | `docs/reference/` when it exists | `docs/reference/` |
 | Setup and deploy | `README.md` | `README.md` | `docs/guides/setup.md`, `docs/guides/deploy.md` |
-| Code rules and testing policy | `CODING_STANDARDS.md` | Same | Same |
+| Code rules and testing policy | `docs/CODING_STANDARDS.md` | Same | Same |
 | Domain terms | — | `GLOSSARY.md` when the domain has its own terms | Same |
 | Brand beyond the product (marketing, social) | — | — | `docs/brand/`; `DESIGN.md` links to it |
 
 Rules:
 
-- **Tool-read files stay at the root:** the memory file, `CODING_STANDARDS.md`, `DESIGN.md`, `GLOSSARY.md`, `README.md`. Other skills and agents look for them there.
+- **Tool-read files keep the paths other skills look for:** the memory file, `README.md`, `DESIGN.md`, and `GLOSSARY.md` at the root; the coding standards at `docs/CODING_STANDARDS.md`. If the project already keeps `CODING_STANDARDS.md` at the root, leave it there — never move an existing file.
+- **File names:** UPPERCASE only for well-known files that people and tools look up by exact name (`README.md`, `CODING_STANDARDS.md`, `DESIGN.md`, `GLOSSARY.md`, `AGENTS.md`, `CHANGELOG.md`); every other file under `docs/` is lowercase kebab-case (`vision.md`, `github-oauth-setup.md`). Follow the project's existing pattern if it already has a consistent one.
 - **`docs/` holds durable truth; `specs/` holds changes.** Roadmaps, meeting notes, and status reports do not go in the repo — they go stale and mislead the agent.
-- **When `docs/` exists, `docs/README.md` is its index:** one line per file saying what it answers. Keep it current every time a file is added.
+- **When `docs/` holds more than the coding standards, `docs/README.md` is its index:** one line per file saying what it answers. Keep it current every time a file is added.
 - **An ADR only for a decision that is hard to reverse, surprising without context, and a real trade-off.** One decision per file.
 
 **The memory file** stays thin — something an agent can read in one glance:
 
 - **Which file:** update the first one that exists of `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`. If none exists, create `AGENTS.md` (read by most agents, Claude Code included). Never create a second one that repeats the first.
-- **Contents:** one-line project summary; the commands (dev, build, verify); the stack in one line; a "where things live" map that links `docs/`, `CODING_STANDARDS.md`, `DESIGN.md`, and `specs/`; and one instruction: "Before writing code, read `CODING_STANDARDS.md`." Small projects add the short `Product` and `Stack & structure` sections from the table.
+- **Contents:** one-line project summary; the commands (dev, build, verify); the stack in one line; a "where things live" map that links `docs/`, the coding standards file, `DESIGN.md`, and `specs/`; and one instruction: "Before writing code, read `docs/CODING_STANDARDS.md`" (with its real path). Small projects add the short `Product` and `Stack & structure` sections from the table.
 - **Keep existing content.** Edit it minimally; never delete the user's sections or git rules.
 
 ### Phase 6 — Preview and write
@@ -144,7 +145,7 @@ Render as clean Markdown (never inside a code fence), translated:
 ## Hard rules
 
 - **Never write application code, configs, or scaffolding, and never install anything.** Setting up the stack is the first spec's job.
-- **Only documentation files:** the memory file, `README.md`, `CODING_STANDARDS.md`, `GLOSSARY.md`, and files under `docs/`. Never `DESIGN.md` (that is `/spec-design`'s), never `specs/`.
+- **Only documentation files:** the memory file, `README.md`, `GLOSSARY.md`, and files under `docs/` (plus a root `CODING_STANDARDS.md` only if it already lives there). Never `DESIGN.md` (that is `/spec-design`'s), never `specs/`.
 - **Never ask what the code answers.** Cite the file instead.
 - **One fact, one file.** Other files link to it, never repeat it.
 - **No empty templates.** A file or section exists only when it has real content.
@@ -160,15 +161,15 @@ Render as clean Markdown (never inside a code fence), translated:
   Phase 2  →  Facts: framework, styling library, package manager, test runner installed
   Phase 3  →  Small: static site, no backend
   Phase 4  →  Asks: non-goals, testing policy (user: no automated tests), code rules
-  Phase 5  →  No docs/: memory file gets Product + Stack & structure; CODING_STANDARDS.md created
-  Phase 6  →  Preview: memory file edited, CODING_STANDARDS.md new → confirmed → written
+  Phase 5  →  Memory file gets Product + Stack & structure; docs/CODING_STANDARDS.md created (no index: it is the only doc)
+  Phase 6  →  Preview: memory file edited, docs/CODING_STANDARDS.md new → confirmed → written
   Phase 7  →  Next: /spec-edit the current spec to drop its tests, then continue
 
 /spec-init "Multi-tenant invoicing SaaS"   (New: empty repo)
 
   Phase 3  →  Large: paid product, several roles, payments
   Phase 4  →  Four rounds: product + business model, stack, testing, code rules
-  Phase 5  →  AGENTS.md, CODING_STANDARDS.md, GLOSSARY.md, docs/README.md,
+  Phase 5  →  AGENTS.md, GLOSSARY.md, docs/README.md, docs/CODING_STANDARDS.md,
               docs/product/{vision,users,business-model}.md, docs/architecture/overview.md,
               docs/architecture/adr/0001-tenant-per-schema.md
   Phase 7  →  Next: /spec for the first feature
