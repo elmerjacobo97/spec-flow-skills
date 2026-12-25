@@ -110,7 +110,12 @@ Rules:
 
 **The memory file** stays thin — something an agent can read in one glance:
 
-- **Which file:** update the first one that exists of `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`. If none exists, create `AGENTS.md` (read by most agents, Claude Code included). Never create a second one that repeats the first.
+- **One file with content: `AGENTS.md`.** Most agents read it directly. Claude Code reads it only when there is no `CLAUDE.md`, and Gemini CLI reads `GEMINI.md` unless configured otherwise, so those two files, when present, become one-line pointers: `@AGENTS.md`, plus only what is truly specific to that agent below it.
+  - **None exists** → create only `AGENTS.md`. Do not create `CLAUDE.md` or `GEMINI.md`.
+  - **Only one exists** → if it is `AGENTS.md`, update it. If it is `CLAUDE.md` or `GEMINI.md` with real content, propose moving that content into a new `AGENTS.md` and leaving the old file as the pointer.
+  - **Several exist** → compare them and propose one `AGENTS.md` with all their content merged (duplicates once; contradictions listed so the user picks), and the others as pointers.
+  - **A file is already a pointer** (only `@AGENTS.md` and agent-specific lines) → leave it; edit `AGENTS.md`.
+  - Content is moved, never dropped: the preview shows where every section of the old files ends up, and nothing changes without the user's confirmation.
 - **Contents:** one-line project summary; the commands (dev, build, verify); the stack in one line; a "where things live" map that links `docs/`, the coding standards file, `DESIGN.md`, and `specs/`; and one instruction: "Before writing code, read `docs/CODING_STANDARDS.md`" (with its real path). Small projects add the short `Product` and `Stack & structure` sections from the table.
 - **Keep existing content.** Edit it minimally; never delete the user's sections or git rules.
 
