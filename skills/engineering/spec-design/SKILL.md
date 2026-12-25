@@ -133,7 +133,7 @@ Create `specs/ui/` if needed and write **one self-contained file**: `specs/ui/NN
 - **Stack-aware, no build step.** If the project uses Tailwind, load the Play CDN (`<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>`) and put the project's theme in a `<style type="text/tailwindcss">` block. Otherwise use plain HTML and CSS with the tokens as CSS variables.
 - **Same values as `DESIGN.md`.** Copy the token values; reproduce the look of the project's components with the same classes or styles the real components use.
 - **Every state is visible.** Show each state from Phase 5 as its own labeled section or with a small state switcher, so the human can review them all without clicking through a flow.
-- **Realistic content** in the product's language: plausible names, amounts, dates, long values that wrap.
+- **Realistic shape, never invented facts.** Copy is in the product's language with real lengths (long values that wrap, lists with several items). Real-world facts — phone numbers, addresses, service areas, prices, opening hours, people's or business names — come from the spec, the project's content files, or the user. When a fact is not there, show an obvious placeholder in brackets instead of a plausible value. *Ex: `[Area 1]`, `[+00 000 000 000]`, `[Price]`.* Never make up a value that looks real: a reviewer would take it as correct.
 - **Header comment** at the top: spec it belongs to, date, and "Visual reference only — the spec is the contract."
 
 Tell the user the path to open it in a browser, collect feedback, and iterate on the file until they are happy. Keep iterations to the prototype and the decisions; never start the real implementation.
@@ -168,6 +168,7 @@ Render as clean Markdown (never inside a code fence), translated:
   - `DESIGN.md` *(if created or updated)*
 - **Decisions:** <the material decisions taken, one line each>
 - **New criteria:** <count, or "none">
+- **Facts still missing:** <the bracket placeholders the prototype shows, so the user can collect the real values — or "none">
 
 ---
 
