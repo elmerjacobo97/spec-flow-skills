@@ -55,7 +55,7 @@ Example of a well-formed decision:
 
 Before asking questions about the feature, make sure you have project context:
 
-1. Read the project-memory file, if one exists. Try in order and stop at the first hit: `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `README.md`. This adapts the skill to whichever agent is running it (Claude Code, Codex, Gemini CLI, etc.).
+1. Read the project-memory file, if one exists. Try in order and stop at the first hit: `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `README.md`. This adapts the skill to whichever agent is running it (Claude Code, Codex, Gemini CLI, etc.). If there is none, or it does not say the stack, the folder structure, or the testing policy, suggest running `/spec-init` first so those rules are decided once instead of guessed in this spec — but do not block on it.
 2. If `GLOSSARY.md` (or `GLOSSARY-MAP.md`) exists, read it silently so the spec uses the project's canonical domain terms. Do not ask to create one if it is absent; only offer to add a newly resolved domain term if a glossary already exists.
 3. List the contents of `specs/` to see which specs already exist and how they are numbered.
 4. If previous specs exist, read at least the two most recent ones to pick up the project's conventions.
